@@ -19,7 +19,20 @@ class PesananController extends Controller
             return redirect()->route('login')->with('info', 'Silakan login terlebih dahulu untuk memantau status pemesanan sapi Anda.');
         }
 
+        if (Auth::user()->role !== 'pembeli') {
+            $dashboardRoute = match (Auth::user()->role) {
+                'peternak' => route('peternak.dashboard'),
+                'mantri_hewan' => route('mantri_hewan.dashboard'),
+                'pengurus_kampung' => route('pengurus_kampung.dashboard'),
+                default => route('beranda'),
+            };
+            return redirect($dashboardRoute);
+        }
+
         $userId = Auth::id();
+
+        // Otomatis konfirmasi pesanan dikirim yang melewati batas waktu 3 hari
+        Transaksi::autoCompleteExpiredOrders();
 
         // Hitung total ringkasan pesanan
         $counts = [
@@ -75,10 +88,26 @@ class PesananController extends Controller
      */
     public function konfirmasiSelesai(Request $request, $id)
     {
+        Transaksi::autoCompleteExpiredOrders();
+
         $transaksi = Transaksi::with('sapi')->where('user_id', Auth::id())->findOrFail($id);
 
         if ($transaksi->status !== 'dikirim') {
+            if ($transaksi->is_auto_completed) {
+                return back()->with('info', 'Pesanan ini telah otomatis dikonfirmasi selesai oleh sistem karena melewati batas waktu 3 hari.');
+            }
             return back()->with('error', 'Pesanan hanya dapat diselesaikan jika sudah berstatus dikirim atau siap diambil.');
+        }
+
+        if (!$transaksi->bisa_konfirmasi_selesai) {
+            $transaksi->update([
+                'status' => 'selesai',
+                'status_updated_at' => now(),
+                'pembeli_read_at' => now(),
+                'catatan_status' => Transaksi::AUTO_CONFIRM_NOTE,
+            ]);
+            $transaksi->sapi?->update(['status_penjualan' => 'terjual']);
+            return back()->with('info', 'Pesanan ini telah otomatis dikonfirmasi selesai oleh sistem karena melewati batas waktu 3 hari.');
         }
 
         // Validasi ulasan jika pembeli menyertakan rating
@@ -101,6 +130,8 @@ class PesananController extends Controller
             'pembeli_read_at' => now(),
             'catatan_status' => 'Ternak sapi telah sampai di lokasi dan dikonfirmasi selesai oleh pembeli.',
         ]);
+
+        $transaksi->sapi?->update(['status_penjualan' => 'terjual']);
 
         // Simpan ulasan jika diisi
         if ($request->filled('rating')) {
@@ -136,10 +167,16 @@ class PesananController extends Controller
      */
     public function simpanUlasan(Request $request, $id)
     {
+        Transaksi::autoCompleteExpiredOrders();
+
         $transaksi = Transaksi::with('sapi')->where('user_id', Auth::id())->findOrFail($id);
 
         if ($transaksi->status !== 'selesai') {
             return back()->with('error', 'Ulasan hanya dapat diberikan setelah pesanan berstatus selesai.');
+        }
+
+        if (!$transaksi->bisa_diulas) {
+            return back()->with('error', 'Batas waktu pemberian atau perubahan ulasan (3 hari) telah berakhir.');
         }
 
         $request->validate([

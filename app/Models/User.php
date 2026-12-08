@@ -172,11 +172,13 @@ class User extends Authenticatable
     }
 
     /**
-     * Sapi aktif yang siap dipasarkan
+     * Sapi aktif yang siap dipasarkan (aktif dan telah dinyatakan sehat oleh Mantri Hewan)
      */
     public function sapisAktif(): HasMany
     {
-        return $this->hasMany(Sapi::class, 'user_id')->where('is_active', true);
+        return $this->hasMany(Sapi::class, 'user_id')
+            ->where('is_active', true)
+            ->where('status_kesehatan', 'sehat');
     }
 
     /**

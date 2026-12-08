@@ -186,6 +186,13 @@
     </div>
 @endif
 
+@if(session('error'))
+    <div style="background: rgba(239, 68, 68, 0.12); border-left: 4px solid #dc2626; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; color: #dc2626; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        <span>{{ session('error') }}</span>
+    </div>
+@endif
+
 {{-- Filter Tabs --}}
 <div class="pesanan-filter-tabs">
     <a href="{{ route('peternak.pesanan', ['tab' => 'semua']) }}" class="filter-tab-item {{ $tab === 'semua' ? 'active' : '' }}">
@@ -371,24 +378,64 @@
                         </div>
                     </div>
 
-                    {{-- Status Change Form --}}
+                    {{-- Konfirmasi Otomatis (1 Klik Langsung Update Status) --}}
                     <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
-                        <form action="{{ route('peternak.pesanan.update_status', $order->id) }}" method="POST">
-                            @csrf
-                            @method('PUT')
-                            <div style="display: flex; gap: 6px; margin-bottom: 6px;">
-                                <select name="status" style="flex: 1; padding: 0.5rem; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 8px; color: var(--text-primary); font-size: 0.85rem; outline: none;">
-                                    <option value="diproses" {{ $order->status === 'diproses' ? 'selected' : '' }}>Konfirmasi / Diproses</option>
-                                    <option value="dikirim" {{ $order->status === 'dikirim' ? 'selected' : '' }}>Kirim Sapi / Siap Ambil</option>
-                                    <option value="selesai" {{ $order->status === 'selesai' ? 'selected' : '' }}>Pesanan Selesai</option>
-                                    <option value="dibatalkan" {{ $order->status === 'dibatalkan' ? 'selected' : '' }}>Batalkan Pesanan</option>
-                                </select>
-                                <button type="submit" class="btn-update-status">
-                                    <i class="bi bi-check2"></i> Simpan
-                                </button>
+                        @if(in_array($order->status, ['menunggu_pembayaran', 'menunggu_verifikasi']))
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                <form action="{{ route('peternak.pesanan.update_status', $order->id) }}" method="POST" style="flex: 1;">
+                                    @csrf
+                                    @method('PUT')
+                                    <input type="hidden" name="status" value="diproses">
+                                    <button type="submit" class="btn-update-status" style="width: 100%; justify-content: center;">
+                                        <i class="bi bi-check-circle-fill"></i> Konfirmasi Pembayaran
+                                    </button>
+                                </form>
+                                <form action="{{ route('peternak.pesanan.update_status', $order->id) }}" method="POST" onsubmit="return confirm('Batalkan pesanan {{ $order->kode_transaksi }}?')">
+                                    @csrf
+                                    @method('PUT')
+                                    <input type="hidden" name="status" value="dibatalkan">
+                                    <button type="submit" style="padding: 0.5rem 0.75rem; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #dc2626; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                                        <i class="bi bi-x-circle"></i> Tolak
+                                    </button>
+                                </form>
                             </div>
-                            <input type="text" name="catatan_status" value="{{ $order->catatan_status }}" placeholder="Catatan ke pembeli (opsional)..." style="width: 100%; padding: 0.4rem 0.6rem; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 6px; color: var(--text-primary); font-size: 0.8rem; outline: none;">
-                        </form>
+                        @elseif($order->status === 'diproses')
+                            @if($order->has_surat)
+                                <form action="{{ route('peternak.pesanan.update_status', $order->id) }}" method="POST">
+                                    @csrf
+                                    @method('PUT')
+                                    <input type="hidden" name="status" value="dikirim">
+                                    <button type="submit" class="btn-update-status" style="width: 100%; justify-content: center; background: linear-gradient(135deg, #2563eb, #1d4ed8);">
+                                        <i class="bi bi-truck"></i> {{ $order->is_pengantaran ? 'Konfirmasi Dikirim ke Pembeli' : 'Konfirmasi Siap Diambil' }}
+                                    </button>
+                                </form>
+                            @else
+                                <button type="button" disabled class="btn-update-status" style="width: 100%; justify-content: center; background: var(--bg-muted); color: var(--text-muted); border: 1px solid var(--border-color); cursor: not-allowed; opacity: 0.8; transform: none;">
+                                    <i class="bi bi-lock-fill"></i> {{ $order->is_pengantaran ? 'Konfirmasi Dikirim ke Pembeli' : 'Konfirmasi Siap Diambil' }}
+                                </button>
+                                <div style="margin-top: 6px; font-size: 0.75rem; color: var(--accent-amber-text, #92400e); display: flex; align-items: flex-start; gap: 5px; line-height: 1.35;">
+                                    <i class="bi bi-info-circle-fill" style="flex-shrink: 0; margin-top: 1px;"></i>
+                                    <span>Menunggu Surat Keterangan Pembelian diterbitkan oleh Aparat Kampung terlebih dahulu.</span>
+                                </div>
+                            @endif
+                        @elseif($order->status === 'dikirim')
+                            <form action="{{ route('peternak.pesanan.update_status', $order->id) }}" method="POST" onsubmit="return confirm('Tandai pesanan {{ $order->kode_transaksi }} telah selesai diserahkan?')">
+                                @csrf
+                                @method('PUT')
+                                <input type="hidden" name="status" value="selesai">
+                                <button type="submit" class="btn-update-status" style="width: 100%; justify-content: center;">
+                                    <i class="bi bi-patch-check-fill"></i> Konfirmasi Pesanan Selesai
+                                </button>
+                            </form>
+                        @elseif($order->status === 'selesai')
+                            <div style="text-align: center; padding: 0.5rem; background: var(--green-subtle); color: var(--green-brand); border-radius: 8px; font-size: 0.82rem; font-weight: 700;">
+                                <i class="bi bi-patch-check-fill"></i> Transaksi Telah Selesai
+                            </div>
+                        @else
+                            <div style="text-align: center; padding: 0.5rem; background: rgba(239, 68, 68, 0.1); color: #dc2626; border-radius: 8px; font-size: 0.82rem; font-weight: 700;">
+                                <i class="bi bi-x-octagon-fill"></i> Pesanan Dibatalkan
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>

@@ -87,6 +87,8 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 0.35rem 1rem;
         padding: 0.85rem 0;
         border-bottom: 1px solid var(--border-color);
     }
@@ -157,6 +159,22 @@
         cursor: not-allowed;
     }
 
+    @media (max-width: 640px) {
+        .profile-body {
+            padding: 0 1.15rem 1.25rem;
+        }
+        .info-section {
+            padding: 1.15rem;
+        }
+        .info-row {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .info-value {
+            word-break: break-word;
+        }
+    }
+
     .btn-save {
         padding: 0.75rem 1.5rem;
         background: linear-gradient(135deg, #10b981, #059669);
@@ -200,7 +218,7 @@
 
 @if (session('success'))
     <div class="alert-success">
-        ✅ {{ session('success') }}
+        <i class="bi bi-check-circle-fill"></i> {{ session('success') }}
     </div>
 @endif
 
@@ -214,12 +232,12 @@
         </div>
         <div class="profile-name">{{ auth()->user()->name }}</div>
         <div style="color: var(--text-secondary); font-size: 0.9rem;">{{ auth()->user()->email }}</div>
-        <div class="profile-role">🐄 Peternak</div>
+        <div class="profile-role"><i class="bi bi-piggy-bank"></i> Peternak</div>
     </div>
 </div>
 
 <div class="info-section">
-    <h3>👤 Informasi Akun</h3>
+    <h3><i class="bi bi-person-circle"></i> Informasi Akun</h3>
     <div class="info-row">
         <span class="info-label">Nama</span>
         <span class="info-value">{{ auth()->user()->name }}</span>
@@ -239,12 +257,12 @@
 </div>
 
 <div class="info-section">
-    <h3>✏️ Ubah Profil</h3>
+    <h3><i class="bi bi-pencil-square"></i> Ubah Profil</h3>
 
     @if ($errors->any())
         <ul class="form-error-list">
             @foreach ($errors->all() as $error)
-                <li>⚠️ {{ $error }}</li>
+                <li><i class="bi bi-exclamation-triangle-fill"></i> {{ $error }}</li>
             @endforeach
         </ul>
     @endif

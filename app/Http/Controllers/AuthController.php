@@ -12,13 +12,13 @@ class AuthController extends Controller
     /**
      * Tampilkan form login tunggal
      */
-    public function showLoginForm()
+    public function showLoginForm($role = null)
     {
         if (Auth::check()) {
             return redirect($this->getDashboardUrl(Auth::user()->role));
         }
 
-        return view('auth.login');
+        return view('auth.login', compact('role'));
     }
 
     /**
@@ -165,6 +165,79 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect($this->getDashboardUrl($user->role));
+    }
+
+    /**
+     * Tampilkan form registrasi rahasia khusus Pengurus Kampung & Mantri Hewan
+     */
+    public function showPetugasRegisterForm(Request $request)
+    {
+        if (Auth::check()) {
+            return redirect($this->getDashboardUrl(Auth::user()->role));
+        }
+
+        $defaultRole = $request->query('role', 'pengurus_kampung');
+        if (!in_array($defaultRole, ['pengurus_kampung', 'mantri_hewan'])) {
+            $defaultRole = 'pengurus_kampung';
+        }
+
+        return view('auth.register_petugas', compact('defaultRole'));
+    }
+
+    /**
+     * Proses registrasi akun Pengurus Kampung & Mantri Hewan
+     */
+    public function registerPetugas(Request $request)
+    {
+        $internalSecretKey = env('PETUGAS_REGISTRATION_KEY', 'SUKAMAJU2026');
+
+        $request->validate([
+            'role' => 'required|in:pengurus_kampung,mantri_hewan',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:6|confirmed',
+            'no_telepon' => 'required|string|max:20',
+            'nik' => 'nullable|string|max:20',
+            'alamat' => 'nullable|string|max:500',
+            'kode_akses' => [
+                'required',
+                function ($attribute, $value, $fail) use ($internalSecretKey) {
+                    if ($value !== $internalSecretKey) {
+                        $fail('Kode otorisasi internal salah. Silakan periksa kembali kode keamanan.');
+                    }
+                },
+            ],
+        ], [
+            'name.required' => 'Nama lengkap petugas wajib diisi.',
+            'email.required' => 'Email petugas wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email ini sudah terdaftar dalam sistem.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'no_telepon.required' => 'Nomor WhatsApp / HP petugas wajib diisi.',
+            'role.required' => 'Pilih peran tugas (Pengurus Kampung atau Mantri Hewan).',
+            'role.in' => 'Peran tugas tidak valid.',
+            'kode_akses.required' => 'Kode otorisasi internal wajib diisi.',
+        ]);
+
+        $roleLabel = $request->role === 'pengurus_kampung' ? 'Pengurus Kampung' : 'Mantri Hewan';
+
+        $user = User::create([
+            'name' => $request->name,
+            'nik' => $request->nik,
+            'email' => $request->email,
+            'no_telepon' => $request->no_telepon,
+            'password' => Hash::make($request->password),
+            'role' => $request->role,
+            'status_verifikasi' => 'terverifikasi',
+            'alamat' => $request->alamat,
+        ]);
+
+        return redirect()->route('login')->with(
+            'success',
+            'Akun ' . $roleLabel . ' atas nama "' . $user->name . '" berhasil dibuat! Silakan masuk dengan email dan kata sandi Anda.'
+        );
     }
 
     /**

@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- Unified SIPETER Design System & Dark/Light Mode Theme -->
-    <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ file_exists(public_path('css/theme.css')) ? filemtime(public_path('css/theme.css')) : time() }}">
     <script src="{{ asset('js/theme-manager.js') }}"></script>
 
     <style>
@@ -250,6 +250,21 @@
             }
         }
 
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem 0.75rem 2.5rem 0.75rem;
+            }
+            .pending-card {
+                margin-top: 3.5rem !important;
+                padding: 1.5rem 1.15rem;
+                border-radius: 20px;
+                max-width: 100%;
+            }
+            .pending-title {
+                font-size: 1.3rem;
+            }
+        }
+
         .btn-primary-sipeter {
             display: inline-flex;
             align-items: center;
@@ -295,13 +310,13 @@
     </style>
 </head>
 <body>
-    <div style="position: fixed; top: 20px; left: 24px; z-index: 100;">
+    <div class="auth-top-left" style="position: fixed; top: 20px; left: 24px; z-index: 100;">
         <a href="{{ route('beranda') }}" class="sipeter-back-btn" title="Kembali ke Beranda">
             <i class="bi bi-arrow-left"></i> Beranda
         </a>
     </div>
 
-    <div style="position: fixed; top: 20px; right: 24px; z-index: 100;">
+    <div class="auth-top-right" style="position: fixed; top: 20px; right: 24px; z-index: 100;">
         @include('partials.theme_toggle', ['id' => 'pendingThemeToggle'])
     </div>
 

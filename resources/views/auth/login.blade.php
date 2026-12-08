@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- Unified SIPETER Design System & Dark/Light Mode Theme -->
-    <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ file_exists(public_path('css/theme.css')) ? filemtime(public_path('css/theme.css')) : time() }}">
     <script src="{{ asset('js/theme-manager.js') }}"></script>
 
     <style>
@@ -370,30 +370,68 @@
             color: var(--text-muted, #64748b);
         }
 
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem 0.75rem 2.5rem 0.75rem;
+            }
+
+            .auth-top-left,
+            .auth-top-right {
+                top: 12px !important;
+            }
+            .auth-top-left {
+                left: 12px !important;
+            }
+            .auth-top-right {
+                right: 12px !important;
+            }
+
+            .login-container {
+                margin-top: 3.5rem !important;
+                max-width: 100%;
+            }
+
+            .login-card {
+                padding: 2rem 1.25rem;
+                border-radius: 20px;
+            }
+
+            .form-input {
+                font-size: 16px !important;
+                min-height: 44px;
+            }
+
+            .btn-submit {
+                min-height: 48px;
+                font-size: 0.95rem;
+            }
+        }
+
         @media (max-width: 480px) {
             .login-card {
-                padding: 2.5rem 1.5rem;
+                padding: 1.5rem 1.15rem;
+                border-radius: 16px;
             }
 
             .login-title {
-                font-size: 1.45rem;
+                font-size: 1.35rem;
             }
 
             .login-logo-box {
-                width: 120px;
-                height: 70px;
+                width: 110px;
+                height: 60px;
             }
         }
     </style>
 </head>
 <body>
-    <div style="position: fixed; top: 20px; left: 24px; z-index: 100;">
+    <div class="auth-top-left" style="position: fixed; top: 20px; left: 24px; z-index: 100;">
         <a href="{{ route('beranda') }}" class="sipeter-back-btn" title="Kembali ke Beranda">
             <i class="bi bi-arrow-left"></i> Beranda
         </a>
     </div>
 
-    <div style="position: fixed; top: 20px; right: 24px; z-index: 100;">
+    <div class="auth-top-right" style="position: fixed; top: 20px; right: 24px; z-index: 100;">
         @include('partials.theme_toggle', ['id' => 'loginThemeToggle'])
     </div>
 

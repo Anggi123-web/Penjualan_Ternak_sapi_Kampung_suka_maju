@@ -3,30 +3,62 @@
 @section('title', $edukasi->judul . ' — Sistem Penjualan Sapi')
 
 @section('content')
-<div style="background-color: var(--bg-body, #f8fafc); padding: 3rem 0; min-height: 100vh;">
-    <div style="max-width: 800px; margin: 0 auto; padding: 0 1.5rem;">
+<style>
+    .edukasi-detail-wrap {
+        background-color: var(--bg-body, #f8fafc);
+        padding: 130px 0 3rem;
+        min-height: 100vh;
+    }
+    .edukasi-detail-card {
+        background: var(--bg-card, white);
+        border: 1px solid var(--border-color, rgba(0,0,0,0.06));
+        border-radius: 1rem;
+        padding: 2.5rem;
+        box-shadow: var(--card-shadow, 0 4px 6px -1px rgba(0,0,0,0.05));
+    }
+    .edukasi-detail-title {
+        font-size: 2.15rem;
+        font-weight: 800;
+        color: var(--text-heading, #1e293b);
+        margin: 0 0 0.5rem 0;
+        line-height: 1.25;
+    }
+    @media (max-width: 640px) {
+        .edukasi-detail-wrap {
+            padding: 92px 0 2.5rem;
+        }
+        .edukasi-detail-card {
+            padding: 1.25rem;
+        }
+        .edukasi-detail-title {
+            font-size: 1.45rem;
+        }
+    }
+</style>
+<div class="edukasi-detail-wrap">
+    <div style="max-width: 800px; margin: 0 auto; padding: 0 1rem;">
         
         <!-- Back Button -->
-        <div style="margin-bottom: 2rem;">
+        <div style="margin-bottom: 1.5rem;">
             <a href="{{ route('beranda') }}" style="text-decoration: none; color: var(--text-secondary, #64748b); font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; transition: color 0.2s;">
                 ← Kembali ke Beranda
             </a>
         </div>
 
         <!-- Main Banner -->
-        <div style="width: 100%; aspect-ratio: 629/192; overflow: hidden; border-radius: 1rem; box-shadow: var(--card-shadow, 0 4px 6px -1px rgba(0,0,0,0.1)); margin-bottom: 2rem; background: var(--bg-card, #fff);">
+        <div style="width: 100%; aspect-ratio: 629/192; overflow: hidden; border-radius: 1rem; box-shadow: var(--card-shadow, 0 4px 6px -1px rgba(0,0,0,0.1)); margin-bottom: 1.5rem; background: var(--bg-card, #fff);">
             <img src="{{ asset('storage/' . $edukasi->gambar) }}" alt="{{ $edukasi->judul }}" style="width: 100%; height: 100%; object-fit: cover;">
         </div>
 
         <!-- Content Area -->
-        <div style="background: var(--bg-card, white); border: 1px solid var(--border-color, rgba(0,0,0,0.06)); border-radius: 1rem; padding: 2.5rem; box-shadow: var(--card-shadow, 0 4px 6px -1px rgba(0,0,0,0.05));">
+        <div class="edukasi-detail-card">
             
             <!-- Header -->
-            <header style="margin-bottom: 2rem; border-bottom: 1px solid var(--border-color, #f1f5f9); padding-bottom: 1.5rem;">
-                <h1 style="font-size: 2.25rem; font-weight: 800; color: var(--text-heading, #1e293b); margin: 0 0 0.5rem 0; line-height: 1.2;">
+            <header style="margin-bottom: 1.75rem; border-bottom: 1px solid var(--border-color, #f1f5f9); padding-bottom: 1.25rem;">
+                <h1 class="edukasi-detail-title">
                     {{ $edukasi->judul }}
                 </h1>
-                <div style="color: var(--text-secondary, #64748b); font-size: 0.95rem; display: flex; align-items: center; gap: 1rem;">
+                <div style="color: var(--text-secondary, #64748b); font-size: 0.9rem; display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
                     <span>Diunggah pada {{ $edukasi->created_at->format('d M Y') }}</span>
                     <span style="background: rgba(99, 102, 241, 0.15); color: #4338ca; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700;">Edukasi</span>
                 </div>

@@ -293,7 +293,7 @@
     </a>
 
     <div class="page-header">
-        <h1>🔬 Pemeriksaan: {{ $sapi->jenis }}</h1>
+        <h1><i class="bi bi-clipboard2-pulse"></i> Pemeriksaan: {{ $sapi->jenis }}</h1>
         <p>Periksa dan verifikasi kelayakan sapi untuk masuk katalog pembeli.</p>
     </div>
 
@@ -314,7 +314,7 @@
                     </div>
                 @empty
                     <div class="detail-media" style="grid-column: 1 / -1;">
-                        <div class="detail-media-placeholder">🐮</div>
+                        <div class="detail-media-placeholder"><i class="bi bi-image" style="font-size: 2.5rem; opacity: 0.5;"></i></div>
                     </div>
                 @endforelse
             </div>
@@ -336,7 +336,7 @@
         {{-- Info Sapi --}}
         <div>
             <div class="info-card">
-                <h3>📋 Informasi Sapi</h3>
+                <h3><i class="bi bi-info-circle"></i> Informasi Sapi</h3>
                 <div class="info-row">
                     <span class="info-label">Jenis</span>
                     <span class="info-value">{{ $sapi->jenis }}</span>
@@ -357,11 +357,11 @@
                     <span class="info-label">Status</span>
                     <span class="info-value">
                         @if ($sapi->status_kesehatan === 'sehat')
-                            <span class="health-badge health-sehat">✅ Sehat</span>
+                            <span class="health-badge health-sehat"><i class="bi bi-check-circle-fill"></i> Sehat</span>
                         @elseif ($sapi->status_kesehatan === 'tidak_sehat')
-                            <span class="health-badge health-tidak-sehat">❌ Tidak Sehat</span>
+                            <span class="health-badge health-tidak-sehat"><i class="bi bi-x-circle-fill"></i> Tidak Sehat</span>
                         @else
-                            <span class="health-badge health-belum">⏳ Belum Diperiksa</span>
+                            <span class="health-badge health-belum"><i class="bi bi-hourglass-split"></i> Belum Diperiksa</span>
                         @endif
                     </span>
                 </div>
@@ -372,10 +372,10 @@
             </div>
 
             <div class="info-card" style="margin-top: 1rem;">
-                <h3>👤 Pemilik (Peternak)</h3>
+                <h3><i class="bi bi-person"></i> Pemilik (Peternak)</h3>
                 <div class="info-row">
                     <span class="info-label">Nama</span>
-                    <span class="peternak-badge">🐄 {{ $sapi->peternak->name ?? '-' }}</span>
+                    <span class="peternak-badge"><i class="bi bi-piggy-bank"></i> {{ $sapi->peternak->name ?? '-' }}</span>
                 </div>
                 <div class="info-row">
                     <span class="info-label">Email</span>
@@ -388,7 +388,7 @@
     {{-- Form Verifikasi --}}
     @if ($sapi->status_kesehatan === 'belum_diperiksa')
         <div class="content-card verifikasi-form">
-            <h3>📝 Form Verifikasi Kesehatan</h3>
+            <h3><i class="bi bi-pencil-square"></i> Form Verifikasi Kesehatan</h3>
             <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 1.5rem;">
                 Berikan hasil pemeriksaan kesehatan untuk sapi ini. Hanya sapi yang dinyatakan <strong
                     style="color: #6ee7b7;">sehat</strong> yang akan tampil di katalog pembeli.
@@ -404,12 +404,12 @@
                         <div class="radio-option">
                             <input type="radio" name="status_kesehatan" id="status-sehat" value="sehat"
                                 {{ old('status_kesehatan') === 'sehat' ? 'checked' : '' }}>
-                            <label for="status-sehat" class="label-sehat">✅ Sehat — Layak Dijual</label>
+                            <label for="status-sehat" class="label-sehat"><i class="bi bi-check-circle-fill"></i> Sehat — Layak Dijual</label>
                         </div>
                         <div class="radio-option">
                             <input type="radio" name="status_kesehatan" id="status-tidak-sehat" value="tidak_sehat"
                                 {{ old('status_kesehatan') === 'tidak_sehat' ? 'checked' : '' }}>
-                            <label for="status-tidak-sehat" class="label-tidak-sehat">❌ Tidak Sehat — Ditolak</label>
+                            <label for="status-tidak-sehat" class="label-tidak-sehat"><i class="bi bi-x-circle-fill"></i> Tidak Sehat — Ditolak</label>
                         </div>
                     </div>
                     @error('status_kesehatan')
@@ -427,23 +427,23 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="dokumen_pemeriksaan">Upload Dokumen Pemeriksaan (PDF)</label>
-                    <input type="file" name="dokumen_pemeriksaan" id="dokumen_pemeriksaan" accept=".pdf"
+                    <label for="dokumen_pemeriksaan">Upload Dokumen Pemeriksaan (PDF, Word, atau Gambar)</label>
+                    <input type="file" name="dokumen_pemeriksaan" id="dokumen_pemeriksaan" accept=".pdf,.doc,.docx,image/*,.heic,.heif"
                         style="width: 100%; padding: 0.75rem 1rem; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; color: var(--text-primary); font-size: 0.9rem;">
-                    <span style="display: block; color: var(--text-secondary); font-size: 0.8rem; margin-top: 0.35rem;">* Format file: PDF (Maksimal 10 MB)</span>
+                    <span style="display: block; color: var(--text-secondary); font-size: 0.8rem; margin-top: 0.35rem;">* Format file: PDF, DOC/DOCX, atau Gambar (JPG, PNG, WebP, HEIC/HEIF) — Maksimal 10 MB</span>
                     @error('dokumen_pemeriksaan')
                         <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <button type="submit" class="btn-submit" id="btn-submit-verifikasi">
-                    📋 Submit Verifikasi
+                    <i class="bi bi-check2-circle"></i> Submit Verifikasi
                 </button>
             </form>
         </div>
     @else
         <div class="content-card">
-            <h3>📋 Hasil Verifikasi</h3>
+            <h3><i class="bi bi-file-earmark-check"></i> Hasil Verifikasi</h3>
             <div class="info-row">
                 <span class="info-label">Diverifikasi oleh</span>
                 <span class="info-value">{{ $sapi->verifier->name ?? '-' }}</span>
@@ -458,12 +458,22 @@
                     style="max-width: 60%; text-align: right; line-height: 1.5;">{{ $sapi->catatan_kesehatan ?? '-' }}</span>
             </div>
             @if($sapi->dokumen_pemeriksaan)
+                @php
+                    $docExt = strtolower(pathinfo($sapi->dokumen_pemeriksaan, PATHINFO_EXTENSION));
+                    $docIcon = match(true) {
+                        $docExt === 'pdf' => 'bi-file-earmark-pdf',
+                        in_array($docExt, ['doc', 'docx']) => 'bi-file-earmark-word',
+                        in_array($docExt, ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']) => 'bi-file-earmark-image',
+                        default => 'bi-file-earmark-text',
+                    };
+                    $docLabel = strtoupper($docExt ?: 'FILE');
+                @endphp
                 <div class="info-row">
                     <span class="info-label">Dokumen Pemeriksaan</span>
                     <span class="info-value">
                         <a href="{{ asset('storage/' . $sapi->dokumen_pemeriksaan) }}" target="_blank"
-                           style="color: #6ee7b7; text-decoration: underline; display: inline-flex; align-items: center; gap: 0.4rem;">
-                            📄 Unduh Dokumen (PDF)
+                           style="color: var(--green-brand, #10b981); text-decoration: underline; display: inline-flex; align-items: center; gap: 0.4rem;">
+                            <i class="bi {{ $docIcon }}"></i> Lihat / Unduh Dokumen ({{ $docLabel }})
                         </a>
                     </span>
                 </div>

@@ -1,15 +1,19 @@
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Katalog Penjualan Sapi - Temukan sapi berkualitas dari peternak terpercaya dengan sertifikasi kesehatan resmi.">
+    <meta name="description"
+        content="Katalog Penjualan Sapi - Temukan sapi berkualitas dari peternak terpercaya dengan sertifikasi kesehatan resmi.">
     <title>Sistem Penjualan Ternak Sapi — SIPETER</title>
-    
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Alex+Brush&family=Satisfy&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Alex+Brush&family=Satisfy&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
@@ -18,7 +22,9 @@
     <script src="{{ asset('js/theme-manager.js') }}"></script>
 
     <style>
-        *, *::before, *::after {
+        *,
+        *::before,
+        *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
@@ -43,7 +49,13 @@
             overflow-x: hidden;
         }
 
-        h1, h2, h3, h4, h5, h6, .font-bold-custom {
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        .font-bold-custom {
             font-family: var(--font-montserrat);
             font-weight: 700;
         }
@@ -54,9 +66,11 @@
             left: 0;
             top: 0;
             width: 100%;
-            height: 110px; /* Scaled down from 140px */
+            height: 110px;
+            /* Scaled down from 140px */
             z-index: 100;
-            background: rgba(255, 255, 255, 0.7); /* Opacity 70 */
+            background: rgba(255, 255, 255, 0.7);
+            /* Opacity 70 */
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.2);
@@ -69,7 +83,8 @@
             width: 100%;
             max-width: 1920px;
             margin: 0 auto;
-            padding: 0 144px 0 123px; /* Exact Figma margins maintained */
+            padding: 0 144px 0 123px;
+            /* Exact Figma margins maintained */
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -84,74 +99,181 @@
         }
 
         .navbar-logo-img {
-            height: 70px; /* Scaled down from 90px */
+            height: 70px;
+            /* Scaled down from 90px */
             width: auto;
             object-fit: contain;
         }
 
         .navbar-links-p {
             display: flex;
-            gap: 60px; /* Scaled down from 100px for better fit */
+            gap: 60px;
+            /* Scaled down from 100px for better fit */
             align-items: center;
         }
 
         .nav-link-p {
             font-family: var(--font-montserrat);
-            font-size: 18px; /* Scaled down from 24px */
+            font-size: 18px;
+            /* Scaled down from 24px */
             font-weight: 700;
             color: #000000;
             text-decoration: none;
             transition: color 0.2s ease;
         }
 
-        .nav-link-p.active, .nav-link-p:hover {
+        .nav-link-p.active,
+        .nav-link-p:hover {
             color: var(--green-brand);
         }
 
         .navbar-actions-p {
             display: flex;
             align-items: center;
-            gap: 20px; /* Scaled down from 26px */
+            gap: 20px;
+            /* Scaled down from 26px */
         }
 
-        /* Search input */
+        /* Search Bar Component */
+        .nav-search-form {
+            position: relative;
+        }
+
         .nav-search-wrapper-p {
             display: flex;
             align-items: center;
             background: #ffffff;
-            border: 4px solid var(--green-brand); /* Scaled border thickness */
-            border-radius: 8px;
-            width: 320px; /* Scaled down from 384px */
-            height: 42px; /* Scaled down from 48px */
-            overflow: hidden;
+            border: 1.5px solid rgba(0, 167, 64, 0.4);
+            border-radius: 9999px;
+            width: 320px;
+            height: 42px;
+            padding: 0 5px 0 14px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .nav-search-wrapper-p:hover {
+            border-color: var(--green-brand);
+            box-shadow: 0 3px 10px rgba(0, 167, 64, 0.1);
+        }
+
+        .nav-search-wrapper-p:focus-within {
+            width: 350px;
+            border-color: var(--green-brand);
+            background: #ffffff;
+            box-shadow: 0 0 0 3.5px rgba(0, 167, 64, 0.16), 0 4px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-search-icon-p {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--green-brand);
+            font-size: 15px;
+            margin-right: 8px;
+            flex-shrink: 0;
+            pointer-events: none;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-search-wrapper-p:focus-within .nav-search-icon-p {
+            transform: scale(1.1);
+        }
+
+        .nav-search-input-p,
+        .nav-search-input-p:focus,
+        .nav-search-input-p:hover,
+        .nav-search-input-p:active,
+        .nav-search-wrapper-p input.nav-search-input-p,
+        .nav-search-wrapper-p input.nav-search-input-p:focus,
+        .nav-search-wrapper-p input.nav-search-input-p:hover,
+        .nav-search-wrapper-p input.nav-search-input-p:active {
+            flex: 1;
+            min-width: 0;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            padding: 0 6px 0 0;
+            font-size: 13.5px;
+            font-family: var(--font-inter);
+            font-weight: 500;
+            color: var(--text-primary, #0f172a);
+            line-height: 1.4;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        .nav-search-btn-p,
+        .nav-search-btn-p:focus,
+        .nav-search-btn-p:active,
+        .nav-search-clear-p,
+        .nav-search-clear-p:focus,
+        .nav-search-clear-p:active {
+            outline: none !important;
+            border: none !important;
+        }
+
+        .nav-search-input-p::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
+            font-size: 13px;
+            transition: color 0.2s ease;
+        }
+
+        .nav-search-wrapper-p:focus-within .nav-search-input-p::placeholder {
+            color: #cbd5e1;
+        }
+
+        .nav-search-clear-p {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 15px;
+            padding: 4px;
+            margin-right: 4px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .nav-search-clear-p:hover {
+            color: #ef4444;
+            transform: scale(1.15);
         }
 
         .nav-search-btn-p {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
             background: var(--green-brand);
             border: none;
-            width: 48px; /* Scaled down from 56px */
-            height: 100%;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             color: #ffffff;
-            transition: background-color 0.2s ease;
+            font-size: 14px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0, 167, 64, 0.3);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .nav-search-btn-p:hover {
             background: var(--green-hover);
+            transform: scale(1.08);
+            box-shadow: 0 4px 10px rgba(0, 167, 64, 0.4);
         }
 
-        .nav-search-input-p {
-            border: none;
-            outline: none;
-            padding: 0 10px;
-            width: 100%;
-            font-size: 15px; /* Scaled down from 18px */
-            font-family: var(--font-montserrat);
-            font-weight: 700;
-            color: #000000;
+        .nav-search-btn-p:active {
+            transform: scale(0.94);
         }
 
         /* Login button */
@@ -159,12 +281,15 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 120px; /* Scaled down from 160px */
-            height: 42px; /* Scaled down from 48px */
+            width: 120px;
+            /* Scaled down from 160px */
+            height: 42px;
+            /* Scaled down from 48px */
             background: var(--green-brand);
             color: #ffffff;
             font-family: var(--font-montserrat);
-            font-size: 18px; /* Scaled down from 24px */
+            font-size: 18px;
+            /* Scaled down from 24px */
             font-weight: 700;
             text-decoration: none;
             border-radius: 8px;
@@ -214,7 +339,8 @@
 
         /* ═══ Hero Carousel Section ═══ */
         .hero-carousel-section {
-            padding-top: 140px; /* Space for fixed navbar */
+            padding-top: 140px;
+            /* Space for fixed navbar */
             padding-bottom: 40px;
             background-color: var(--light-bg);
             width: 100%;
@@ -223,7 +349,8 @@
         .carousel-wrapper {
             max-width: 1920px;
             margin: 0 auto;
-            padding: 0 144px 0 123px; /* Align with navbar */
+            padding: 0 144px 0 123px;
+            /* Align with navbar */
         }
 
         .carousel-container {
@@ -231,7 +358,7 @@
             width: 100%;
             border-radius: 30px;
             overflow: hidden;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
         }
 
         .carousel-track {
@@ -268,7 +395,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
             transition: all 0.3s ease;
         }
 
@@ -302,7 +429,7 @@
             border-radius: 50%;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
 
         .carousel-dots .dot.active {
@@ -345,13 +472,20 @@
             max-width: 100%;
             max-height: 460px;
             object-fit: contain;
-            filter: drop-shadow(0 20px 40px rgba(0,0,0,0.1));
+            filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.1));
             animation: heroFloat 4s ease-in-out infinite;
         }
 
         @keyframes heroFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-12px); }
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-12px);
+            }
         }
 
         .hero-static-content {
@@ -551,6 +685,7 @@
             font-size: 1rem;
             font-weight: 800;
             color: #1a1a1a;
+            color: var(--green-brand, #00A740);
             white-space: nowrap;
         }
 
@@ -641,9 +776,11 @@
             .hero-static-inner {
                 padding: 2rem 40px;
             }
+
             .hero-static-title {
                 font-size: 2.5rem;
             }
+
             .sapi-cards-grid {
                 grid-template-columns: repeat(3, 1fr);
             }
@@ -655,15 +792,19 @@
                 text-align: center;
                 padding: 2rem 30px;
             }
+
             .hero-static-image img {
                 max-height: 320px;
             }
+
             .hero-static-subtitle {
                 margin: 0 auto;
             }
+
             .sapi-cards-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
+
             .sapi-update-header {
                 flex-direction: column;
                 gap: 1rem;
@@ -675,18 +816,23 @@
                 min-height: 400px;
                 padding-top: 100px;
             }
+
             .hero-static-inner {
                 padding: 1.5rem 15px;
             }
+
             .hero-static-title {
                 font-size: 1.8rem;
             }
+
             .hero-static-image img {
                 max-height: 240px;
             }
+
             .sapi-cards-grid {
                 grid-template-columns: 1fr;
             }
+
             .sapi-update-header-left h2 {
                 font-size: 1.5rem;
             }
@@ -1239,17 +1385,20 @@
             position: fixed;
             top: 0;
             right: -100%;
-            width: 80%;
-            max-width: 360px;
+            width: 85%;
+            max-width: 340px;
             height: 100%;
-            background: #ffffff;
+            height: 100dvh;
+            background: var(--bg-surface, #ffffff);
             z-index: 150;
-            box-shadow: -10px 0 30px rgba(0,0,0,0.1);
-            padding: 2.5rem 2rem;
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
+            padding: 1.75rem 1.5rem;
             display: flex;
             flex-direction: column;
-            gap: 2rem;
-            transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            gap: 1.25rem;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .mobile-menu-drawer.open {
@@ -1259,7 +1408,7 @@
         .mobile-menu-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.4);
+            background: rgba(0, 0, 0, 0.4);
             z-index: 140;
             display: none;
             backdrop-filter: blur(4px);
@@ -1273,7 +1422,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid rgba(0,0,0,0.05);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
             padding-bottom: 1.5rem;
         }
 
@@ -1299,7 +1448,8 @@
             text-decoration: none;
         }
 
-        .drawer-link:hover, .drawer-link.active {
+        .drawer-link:hover,
+        .drawer-link.active {
             color: var(--green-brand);
         }
 
@@ -1308,49 +1458,76 @@
             .navbar-inner-p {
                 padding: 0 60px 0 60px;
             }
+
             .navbar-links-p {
                 gap: 40px;
             }
+
             .nav-link-p {
                 font-size: 16px;
             }
+
             .nav-search-wrapper-p {
-                width: 260px;
+                width: 250px;
             }
-            .btn-login-p, .btn-logout-p {
+
+            .nav-search-wrapper-p:focus-within {
+                width: 280px;
+            }
+
+            .btn-login-p,
+            .btn-logout-p {
                 width: 110px;
                 font-size: 16px;
             }
-            .carousel-wrapper { padding: 0 60px; }
+
+            .carousel-wrapper {
+                padding: 0 60px;
+            }
         }
 
         @media (max-width: 1399px) {
             .navbar-inner-p {
                 padding: 0 40px 0 40px;
             }
+
             .navbar-links-p {
                 gap: 24px;
             }
+
             .nav-link-p {
                 font-size: 14px;
             }
+
             .nav-search-wrapper-p {
-                width: 220px;
+                width: 210px;
                 height: 38px;
-                border-width: 3px;
             }
+
+            .nav-search-wrapper-p:focus-within {
+                width: 240px;
+            }
+
             .nav-search-btn-p {
-                width: 40px;
+                width: 28px;
+                height: 28px;
+                font-size: 12px;
             }
+
             .nav-search-input-p {
-                font-size: 13px;
+                font-size: 12.5px;
             }
-            .btn-login-p, .btn-logout-p {
+
+            .btn-login-p,
+            .btn-logout-p {
                 width: 95px;
                 height: 38px;
                 font-size: 14px;
             }
-            .carousel-wrapper { padding: 0 40px; }
+
+            .carousel-wrapper {
+                padding: 0 40px;
+            }
         }
 
         @media (max-width: 1199px) {
@@ -1367,7 +1544,8 @@
                 height: 70px;
             }
 
-            .navbar-links-p, .navbar-actions-p {
+            .navbar-links-p,
+            .navbar-actions-p {
                 display: none;
             }
 
@@ -1377,23 +1555,124 @@
                 right: 30px;
                 top: 34px;
             }
-            
-            .carousel-wrapper { padding: 0 20px; }
-            .carousel-container { border-radius: 20px; }
-            .carousel-slide img { border-radius: 20px; }
+
+            .carousel-wrapper {
+                padding: 0 20px;
+            }
+
+            .carousel-container {
+                border-radius: 20px;
+            }
+
+            .carousel-slide img {
+                border-radius: 20px;
+            }
+        }
+
+        @media (max-width: 991px) {
+            .about-section {
+                padding: 3.5rem 1.25rem;
+            }
+
+            .about-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .about-title {
+                font-size: 2rem;
+            }
+
+            .about-image-wrapper {
+                height: 320px;
+            }
+
+            .footer {
+                padding: 3rem 1.25rem 2rem;
+            }
+
+            .footer-inner {
+                gap: 2rem;
+                padding-bottom: 2.5rem;
+            }
+
+            .footer-links-group {
+                flex-wrap: wrap;
+                gap: 2rem;
+            }
         }
 
         @media (max-width: 576px) {
+            .navbar-premium,
+            .navbar-inner-p {
+                height: 76px;
+            }
+
             .navbar-inner-p {
                 padding: 0 15px 0 15px;
             }
 
             .navbar-logo-img {
-                height: 60px;
+                height: 48px;
             }
 
-            .hero-carousel-section { padding-top: 100px; }
-            .carousel-btn { width: 36px; height: 36px; font-size: 18px; }
+            .hamburger-menu-btn {
+                right: 16px;
+                top: 50%;
+                transform: translateY(-50%);
+            }
+
+            .hero-carousel-section {
+                padding-top: 86px;
+            }
+
+            .carousel-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 16px;
+            }
+
+            .about-section {
+                padding: 2.5rem 1rem !important;
+                padding-top: 96px !important;
+            }
+
+            .about-title {
+                font-size: 1.6rem;
+            }
+
+            .about-features {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .about-image-wrapper {
+                height: 230px;
+            }
+
+            .sapi-update-section,
+            .trust-bar-section,
+            .quick-categories-section,
+            .iklan-sela-katalog-section {
+                padding-left: 1rem !important;
+                padding-right: 1rem !important;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                gap: 1.75rem;
+            }
+
+            .footer-brand {
+                max-width: 100%;
+            }
+
+            .footer-links-group {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.5rem;
+                width: 100%;
+            }
         }
 
         /* ═══ Badge Notifikasi Pemesanan ═══ */
@@ -1420,10 +1699,12 @@
                 box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
                 transform: scale(1);
             }
+
             70% {
                 box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
                 transform: scale(1.08);
             }
+
             100% {
                 box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
                 transform: scale(1);
@@ -1444,6 +1725,7 @@
         }
     </style>
 </head>
+
 <body id="home">
 
     {{-- Overlay & Drawer Menu untuk Mobile --}}
@@ -1451,67 +1733,106 @@
     <div class="mobile-menu-drawer" id="mobileDrawer">
         <div class="drawer-header">
             <div class="navbar-brand">
-                <img src="{{ asset('images/sipeter_logo.png') }}" class="navbar-brand-logo" alt="Logo" style="height: 55px; width: auto; object-fit: contain;">
+                <img src="{{ asset('images/sipeter_logo.png') }}" class="navbar-brand-logo" alt="Logo"
+                    style="height: 55px; width: auto; object-fit: contain;">
             </div>
             <button class="drawer-close" id="drawerClose">&times;</button>
         </div>
-        
+
         <!-- Search inside Mobile Drawer -->
-        <form action="{{ route('katalog.index') }}" method="GET">
-            <div class="navbar-search-wrapper" style="width: 100%; margin-top: 1rem; display: flex; align-items: center; border: 3px solid var(--green-brand); border-radius: 8px; overflow: hidden; height: 42px;">
-                <button type="submit" class="navbar-search-btn" style="background: var(--green-brand); border: none; width: 44px; height: 100%; display: flex; align-items: center; justify-content: center; color: white;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <form action="{{ route('katalog.index') }}" method="GET" class="mobile-search-form"
+            style="width: 100%; margin-top: 1rem;">
+            @if(request('jenis')) <input type="hidden" name="jenis" value="{{ request('jenis') }}"> @endif
+            @if(request('harga_min')) <input type="hidden" name="harga_min" value="{{ request('harga_min') }}"> @endif
+            @if(request('harga_max')) <input type="hidden" name="harga_max" value="{{ request('harga_max') }}"> @endif
+            @if(request('sertifikasi')) <input type="hidden" name="sertifikasi" value="{{ request('sertifikasi') }}">
+            @endif
+
+            <div class="nav-search-wrapper-p mobile-nav-search" style="width: 100%;">
+                <span class="nav-search-icon-p">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" name="search" class="nav-search-input-p"
+                    placeholder="Cari jenis sapi, harga, peternak..." value="{{ request('search') }}" autocomplete="off"
+                    oninput="toggleNavSearchClear(this)">
+                <button type="button" class="nav-search-clear-p"
+                    style="{{ request('search') ? 'display: inline-flex;' : 'display: none;' }}"
+                    onclick="clearNavSearchInput(this)" title="Bersihkan">
+                    <i class="bi bi-x-circle-fill"></i>
                 </button>
-                <input type="text" name="search" class="navbar-search-input" placeholder="Cari jenis sapi..." value="{{ request('search') }}" style="border: none; outline: none; padding: 0 10px; flex: 1; font-size: 14px;">
+                <button type="submit" class="nav-search-btn-p" title="Cari Sapi">
+                    <i class="bi bi-arrow-right"></i>
+                </button>
             </div>
         </form>
 
         @php
             $notifUpdatePesanan = 0;
-            if(auth()->check()) {
+            if (auth()->check()) {
                 $notifUpdatePesanan = \App\Models\Transaksi::where('user_id', auth()->id())
-                    ->where(function($q) {
+                    ->where(function ($q) {
                         $q->whereNull('pembeli_read_at')
-                          ->orWhereColumn('status_updated_at', '>', 'pembeli_read_at');
+                            ->orWhereColumn('status_updated_at', '>', 'pembeli_read_at');
                     })
                     ->count();
             }
         @endphp
 
         <div class="drawer-nav" style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
-            <a href="{{ route('beranda') }}" class="drawer-link {{ request()->routeIs('beranda') ? 'active' : '' }}" id="m-link-home">Branda</a>
-            <a href="{{ route('katalog.index') }}" class="drawer-link {{ request()->routeIs('katalog.*') ? 'active' : '' }}" id="m-link-catalog">Catalog</a>
-            @auth
-                <a href="{{ route('pesanan.index') }}" class="drawer-link {{ request()->routeIs('pesanan.*') ? 'active' : '' }}" id="m-link-orders" style="display: flex; justify-content: space-between; align-items: center;">
+            <a href="{{ route('beranda') }}" class="drawer-link {{ request()->routeIs('beranda') ? 'active' : '' }}"
+                id="m-link-home">Beranda</a>
+            <a href="{{ route('katalog.index') }}"
+                class="drawer-link {{ request()->routeIs('katalog.*') ? 'active' : '' }}"
+                id="m-link-catalog">Katalog</a>
+            @if(auth()->check() && auth()->user()->role === 'pembeli')
+                <a href="{{ route('pesanan.index') }}"
+                    class="drawer-link {{ request()->routeIs('pesanan.*') ? 'active' : '' }}" id="m-link-orders"
+                    style="display: flex; justify-content: space-between; align-items: center;">
                     <span>Pemesanan</span>
                     @if($notifUpdatePesanan > 0)
-                        <span class="nav-order-badge-mobile"><i class="bi bi-bell-fill"></i> {{ $notifUpdatePesanan }} Update</span>
+                        <span class="nav-order-badge-mobile"><i class="bi bi-bell-fill"></i> {{ $notifUpdatePesanan }}
+                            Update</span>
                     @endif
                 </a>
-            @endauth
-            <a href="{{ route('about') }}" class="drawer-link {{ request()->routeIs('about') ? 'active' : '' }}" id="m-link-about">About us</a>
+                <a href="{{ route('pembeli.keranjang.index') }}"
+                    class="drawer-link {{ request()->routeIs('pembeli.keranjang.*') ? 'active' : '' }}" id="m-link-cart"
+                    style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>Keranjang</span>
+                    @php
+                        $mobileCartCount = \App\Models\Keranjang::where('user_id', auth()->id())->count();
+                    @endphp
+                    @if($mobileCartCount > 0)
+                        <span class="nav-order-badge-mobile" style="background: var(--green-brand);">{{ $mobileCartCount }}</span>
+                    @endif
+                </a>
+            @endif
+            <a href="{{ route('about') }}" class="drawer-link {{ request()->routeIs('about') ? 'active' : '' }}"
+                id="m-link-about">Tentang Kami</a>
         </div>
-        
+
         <div style="margin-top: auto; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 1.5rem;">
             <div style="margin-bottom: 1rem; display: flex; justify-content: center;">
                 @include('partials.theme_toggle', ['id' => 'mobileDrawerThemeToggle'])
             </div>
             @auth
                 @php
-                    $dashboardRoute = match(auth()->user()->role) {
+                    $dashboardRoute = match (auth()->user()->role) {
                         'peternak' => route('peternak.dashboard'),
                         'pembeli' => route('pembeli.dashboard'),
                         'mantri_hewan' => route('mantri_hewan.dashboard'),
                         'pengurus_kampung' => route('pengurus_kampung.dashboard'),
                     };
                 @endphp
-                <a href="{{ $dashboardRoute }}" class="btn-login-premium" style="width: 100%; margin-bottom: 0.75rem; text-align: center; display: inline-flex; align-items: center; justify-content: center; height: 42px; background: var(--green-brand); color: white; border-radius: 8px; font-family: var(--font-montserrat); font-weight: 700; text-decoration: none;">Dashboard</a>
+                <a href="{{ $dashboardRoute }}" class="btn-login-premium"
+                    style="width: 100%; margin-bottom: 0.75rem; text-align: center; display: inline-flex; align-items: center; justify-content: center; height: 42px; background: var(--green-brand); color: white; border-radius: 8px; font-family: var(--font-montserrat); font-weight: 700; text-decoration: none;">Dashboard</a>
                 <form action="{{ route('logout') }}" method="POST" style="display: block; width: 100%;">
                     @csrf
-                    <button type="submit" class="btn-search-reset" style="width: 100%; height: 42px; border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; background: transparent; border-radius: 8px; cursor: pointer;">Keluar</button>
+                    <button type="submit" class="btn-search-reset"
+                        style="width: 100%; height: 42px; border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; background: transparent; border-radius: 8px; cursor: pointer;">Keluar</button>
                 </form>
             @else
-                <a href="{{ route('login') }}" class="btn-login-premium" style="width: 100%; text-align: center; display: inline-flex; align-items: center; justify-content: center; height: 42px; background: var(--green-brand); color: white; border-radius: 8px; font-family: var(--font-montserrat); font-weight: 700; text-decoration: none;">Login</a>
+                <a href="{{ route('login') }}" class="btn-login-premium"
+                    style="width: 100%; text-align: center; display: inline-flex; align-items: center; justify-content: center; height: 42px; background: var(--green-brand); color: white; border-radius: 8px; font-family: var(--font-montserrat); font-weight: 700; text-decoration: none;">Login</a>
             @endauth
         </div>
     </div>
@@ -1526,35 +1847,52 @@
 
             <!-- Spaced Navigation Links -->
             <div class="navbar-links-p">
-                <a href="{{ route('beranda') }}" class="nav-link-p {{ request()->routeIs('beranda') ? 'active' : '' }}" id="link-home">Branda</a>
-                <a href="{{ route('katalog.index') }}" class="nav-link-p {{ request()->routeIs('katalog.*') ? 'active' : '' }}" id="link-catalog">Catalog</a>
+                <a href="{{ route('beranda') }}" class="nav-link-p {{ request()->routeIs('beranda') ? 'active' : '' }}"
+                    id="link-home">Branda</a>
+                <a href="{{ route('katalog.index') }}"
+                    class="nav-link-p {{ request()->routeIs('katalog.*') ? 'active' : '' }}"
+                    id="link-catalog">Catalog</a>
                 @auth
-                    <a href="{{ route('pesanan.index') }}" class="nav-link-p {{ request()->routeIs('pesanan.*') ? 'active' : '' }}" id="link-orders" style="display: inline-flex; align-items: center;">
+                    <a href="{{ route('pesanan.index') }}"
+                        class="nav-link-p {{ request()->routeIs('pesanan.*') ? 'active' : '' }}" id="link-orders"
+                        style="display: inline-flex; align-items: center;">
                         Pemesanan
                         @if($notifUpdatePesanan > 0)
-                            <span class="nav-order-badge" title="{{ $notifUpdatePesanan }} pesanan ada update baru">{{ $notifUpdatePesanan }}</span>
+                            <span class="nav-order-badge"
+                                title="{{ $notifUpdatePesanan }} pesanan ada update baru">{{ $notifUpdatePesanan }}</span>
                         @endif
                     </a>
                 @endauth
-                <a href="{{ route('about') }}" class="nav-link-p {{ request()->routeIs('about') ? 'active' : '' }}" id="link-about">About us</a>
+                <a href="{{ route('about') }}" class="nav-link-p {{ request()->routeIs('about') ? 'active' : '' }}"
+                    id="link-about">About us</a>
             </div>
 
             <!-- Actions block -->
             <div class="navbar-actions-p">
                 <form action="{{ route('katalog.index') }}" method="GET" class="nav-search-form">
                     @if(request('jenis')) <input type="hidden" name="jenis" value="{{ request('jenis') }}"> @endif
-                    @if(request('harga_min')) <input type="hidden" name="harga_min" value="{{ request('harga_min') }}"> @endif
-                    @if(request('harga_max')) <input type="hidden" name="harga_max" value="{{ request('harga_max') }}"> @endif
-                    @if(request('sertifikasi')) <input type="hidden" name="sertifikasi" value="{{ request('sertifikasi') }}"> @endif
+                    @if(request('harga_min')) <input type="hidden" name="harga_min" value="{{ request('harga_min') }}">
+                    @endif
+                    @if(request('harga_max')) <input type="hidden" name="harga_max" value="{{ request('harga_max') }}">
+                    @endif
+                    @if(request('sertifikasi')) <input type="hidden" name="sertifikasi"
+                    value="{{ request('sertifikasi') }}"> @endif
 
                     <div class="nav-search-wrapper-p">
-                        <button type="submit" class="nav-search-btn-p">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="11" cy="11" r="8"></circle>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                            </svg>
+                        <span class="nav-search-icon-p">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" name="search" class="nav-search-input-p"
+                            placeholder="Cari jenis sapi, harga, peternak..." value="{{ request('search') }}"
+                            autocomplete="off" oninput="toggleNavSearchClear(this)">
+                        <button type="button" class="nav-search-clear-p"
+                            style="{{ request('search') ? 'display: inline-flex;' : 'display: none;' }}"
+                            onclick="clearNavSearchInput(this)" title="Bersihkan">
+                            <i class="bi bi-x-circle-fill"></i>
                         </button>
-                        <input type="text" name="search" class="nav-search-input-p" placeholder="" value="{{ request('search') }}">
+                        <button type="submit" class="nav-search-btn-p" title="Cari Sapi">
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
                     </div>
                 </form>
 
@@ -1569,44 +1907,58 @@
                         @php
                             $unreadChatCount = \App\Models\Chat::where('penerima_id', auth()->id())->where('is_read', false)->count();
                         @endphp
-                        <button type="button" onclick="toggleChatWindow()" style="display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; background: rgba(0, 167, 64, 0.1); border-radius: 8px; position: relative; border: none; cursor: pointer; color: var(--green-brand); transition: background-color 0.2s ease;" title="Pesan Obrolan">
+                        <button type="button" onclick="toggleChatWindow()"
+                            style="display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; background: rgba(0, 167, 64, 0.1); border-radius: 8px; position: relative; border: none; cursor: pointer; color: var(--green-brand); transition: background-color 0.2s ease;"
+                            title="Pesan Obrolan">
                             <i class="bi bi-chat-dots" style="font-size: 1.2rem;"></i>
-                            <span class="nav-chat-badge" style="position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; font-size: 10px; font-weight: bold; width: 18px; height: 18px; display: {{ $unreadChatCount > 0 ? 'flex' : 'none' }}; align-items: center; justify-content: center; border-radius: 50%;">{{ $unreadChatCount }}</span>
+                            <span class="nav-chat-badge"
+                                style="position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; font-size: 10px; font-weight: bold; width: 18px; height: 18px; display: {{ $unreadChatCount > 0 ? 'flex' : 'none' }}; align-items: center; justify-content: center; border-radius: 50%;">{{ $unreadChatCount }}</span>
                         </button>
 
-                        <a href="{{ route('pembeli.keranjang.index') }}" style="display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; background: rgba(0, 167, 64, 0.1); border-radius: 8px; position: relative; text-decoration: none; color: var(--green-brand); transition: background-color 0.2s ease;">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <a href="{{ route('pembeli.keranjang.index') }}"
+                            style="display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; background: rgba(0, 167, 64, 0.1); border-radius: 8px; position: relative; text-decoration: none; color: var(--green-brand); transition: background-color 0.2s ease;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="9" cy="21" r="1"></circle>
                                 <circle cx="20" cy="21" r="1"></circle>
                                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
                             </svg>
                             @if($keranjangCount > 0)
-                                <span style="position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; font-size: 10px; font-weight: bold; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%;">{{ $keranjangCount }}</span>
+                                <span
+                                    style="position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; font-size: 10px; font-weight: bold; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%;">{{ $keranjangCount }}</span>
                             @endif
                         </a>
                         <div class="user-menu-dropdown" style="position: relative; display: inline-block;">
-                            <a href="{{ route('pembeli.dashboard') }}" class="btn-login-p" style="width: auto; padding: 0 15px; border: none; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 6px;">
+                            <a href="{{ route('pembeli.dashboard') }}" class="btn-login-p"
+                                style="width: auto; padding: 0 15px; border: none; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 6px;">
                                 <i class="bi bi-person-circle" style="font-size: 1.05rem;"></i> Akun Saya
                             </a>
-                            <div class="dropdown-content" style="display: none; position: absolute; right: 0; padding-top: 8px; min-width: 180px; z-index: 10;">
-                                <div style="background-color: var(--bg-card, #ffffff); box-shadow: var(--card-shadow, 0px 8px 16px 0px rgba(0,0,0,0.1)); border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color, rgba(0,0,0,0.05));">
-                                    <a href="{{ route('pesanan.index') }}" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; color: var(--text-primary, var(--black-text)); text-decoration: none; font-size: 13px; font-weight: 600; font-family: var(--font-inter); transition: background-color 0.2s;">
-                                        <span style="display: flex; align-items: center; gap: 8px;"><i class="bi bi-box-seam" style="color: var(--green-brand);"></i> Pemesanan Saya</span>
+                            <div class="dropdown-content"
+                                style="display: none; position: absolute; right: 0; padding-top: 8px; min-width: 180px; z-index: 10;">
+                                <div
+                                    style="background-color: var(--bg-card, #ffffff); box-shadow: var(--card-shadow, 0px 8px 16px 0px rgba(0,0,0,0.1)); border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color, rgba(0,0,0,0.05));">
+                                    <a href="{{ route('pesanan.index') }}"
+                                        style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; color: var(--text-primary, var(--black-text)); text-decoration: none; font-size: 13px; font-weight: 600; font-family: var(--font-inter); transition: background-color 0.2s;">
+                                        <span style="display: flex; align-items: center; gap: 8px;"><i class="bi bi-box-seam"
+                                                style="color: var(--green-brand);"></i> Pemesanan Saya</span>
                                         @if($notifUpdatePesanan > 0)
-                                            <span style="background: #ef4444; color: white; border-radius: 999px; padding: 1px 6px; font-size: 10px; font-weight: bold;">{{ $notifUpdatePesanan }}</span>
+                                            <span
+                                                style="background: #ef4444; color: white; border-radius: 999px; padding: 1px 6px; font-size: 10px; font-weight: bold;">{{ $notifUpdatePesanan }}</span>
                                         @endif
                                     </a>
                                     <div style="height: 1px; background: var(--border-color, rgba(0,0,0,0.05));"></div>
                                     <form action="{{ route('logout') }}" method="POST" style="margin: 0; padding: 0;">
                                         @csrf
-                                        <button type="submit" style="width: 100%; text-align: left; padding: 12px 16px; border: none; background: transparent; cursor: pointer; color: #ef4444; font-weight: bold; font-family: var(--font-inter); font-size: 13px; display: flex; align-items: center; gap: 8px; transition: background-color 0.2s;"><i class="bi bi-box-arrow-right"></i> Keluar</button>
+                                        <button type="submit"
+                                            style="width: 100%; text-align: left; padding: 12px 16px; border: none; background: transparent; cursor: pointer; color: #ef4444; font-weight: bold; font-family: var(--font-inter); font-size: 13px; display: flex; align-items: center; gap: 8px; transition: background-color 0.2s;"><i
+                                                class="bi bi-box-arrow-right"></i> Keluar</button>
                                     </form>
                                 </div>
                             </div>
                         </div>
                     @else
                         @php
-                            $dashboardRoute = match(auth()->user()->role) {
+                            $dashboardRoute = match (auth()->user()->role) {
                                 'peternak' => route('peternak.dashboard'),
                                 'mantri_hewan' => route('mantri_hewan.dashboard'),
                                 'pengurus_kampung' => route('pengurus_kampung.dashboard'),
@@ -1623,7 +1975,7 @@
                     <a href="{{ route('login') }}" class="btn-login-p">Login</a>
                 @endauth
             </div>
-            
+
             <button class="hamburger-menu-btn" id="hamburgerBtn">&#9776;</button>
         </div>
     </nav>
@@ -1636,10 +1988,12 @@
         <div class="footer-inner">
             <div class="footer-brand">
                 <div class="footer-logo-row">
-                    <img src="{{ asset('images/sipeter_logo.png') }}" class="footer-logo-img sipeter-brand-logo" alt="Logo" style="height: 75px; width: auto; object-fit: contain;">
+                    <img src="{{ asset('images/sipeter_logo.png') }}" class="footer-logo-img sipeter-brand-logo"
+                        alt="Logo" style="height: 75px; width: auto; object-fit: contain;">
                 </div>
                 <p class="footer-desc">
-                    Mewujudkan ekosistem peternakan sapi digital Indonesia yang lebih sehat, transparan, dan terpercaya bagi peternak dan pembeli.
+                    Mewujudkan ekosistem peternakan sapi digital Indonesia yang lebih sehat, transparan, dan terpercaya
+                    bagi peternak dan pembeli.
                 </p>
             </div>
 
@@ -1670,7 +2024,7 @@
             const drawerClose = document.getElementById('drawerClose');
             const mobileDrawer = document.getElementById('mobileDrawer');
             const mobileOverlay = document.getElementById('mobileOverlay');
-            
+
             // Toggle Mobile Drawer
             const toggleDrawer = () => {
                 mobileDrawer.classList.toggle('open');
@@ -1685,19 +2039,22 @@
 
             // Carousel Logic
             const track = document.getElementById('carouselTrack');
+            const slides = track ? track.querySelectorAll('.carousel-slide') : [];
             const dots = document.querySelectorAll('.carousel-dots .dot');
             let slideIndex = 0;
-            const slideCount = dots.length;
+            const slideCount = slides.length;
             let slideInterval;
 
             function updateCarousel() {
-                if(track) track.style.transform = `translateX(-${slideIndex * 100}%)`;
+                if (!track || slideCount <= 1) return;
+                track.style.transform = `translateX(-${slideIndex * 100}%)`;
                 dots.forEach((dot, index) => {
                     dot.classList.toggle('active', index === slideIndex);
                 });
             }
 
-            window.moveSlide = function(step) {
+            window.moveSlide = function (step) {
+                if (slideCount <= 1) return;
                 slideIndex += step;
                 if (slideIndex >= slideCount) slideIndex = 0;
                 if (slideIndex < 0) slideIndex = slideCount - 1;
@@ -1705,13 +2062,15 @@
                 resetInterval();
             };
 
-            window.currentSlide = function(index) {
+            window.currentSlide = function (index) {
+                if (slideCount <= 1 || index < 0 || index >= slideCount) return;
                 slideIndex = index;
                 updateCarousel();
                 resetInterval();
             };
 
             function startInterval() {
+                if (slideCount <= 1) return;
                 slideInterval = setInterval(() => {
                     window.moveSlide(1);
                 }, 5000); // 5 seconds autoplay
@@ -1722,7 +2081,7 @@
                 startInterval();
             }
 
-            if(track) {
+            if (track && slideCount > 1) {
                 startInterval();
             }
 
@@ -1733,9 +2092,34 @@
                     mobileOverlay.classList.remove('open');
                 });
             });
+
+            // Search Bar Interactive Helpers
+            window.toggleNavSearchClear = function (input) {
+                const clearBtn = input.closest('.nav-search-wrapper-p')?.querySelector('.nav-search-clear-p');
+                if (clearBtn) {
+                    clearBtn.style.display = input.value.trim().length > 0 ? 'inline-flex' : 'none';
+                }
+            };
+
+            window.clearNavSearchInput = function (btn) {
+                const wrapper = btn.closest('.nav-search-wrapper-p');
+                const input = wrapper?.querySelector('.nav-search-input-p');
+                if (input) {
+                    input.value = '';
+                    btn.style.display = 'none';
+                    input.focus();
+                    const params = new URLSearchParams(window.location.search);
+                    if (params.has('search')) {
+                        params.delete('search');
+                        const query = params.toString();
+                        window.location.href = '{{ route("katalog.index") }}' + (query ? '?' + query : '');
+                    }
+                }
+            };
         });
     </script>
 
     @include('partials.chat_box')
 </body>
+
 </html>

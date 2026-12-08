@@ -58,9 +58,11 @@
     .data-row {
         display: flex;
         justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
         padding: 0.65rem 0;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.08);
-        font-size: 0.88rem;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 0.86rem;
     }
 
     .data-row:last-child {
@@ -69,13 +71,80 @@
 
     .data-label {
         color: var(--text-secondary);
-        font-weight: 500;
+        font-weight: 600;
+        flex-shrink: 0;
     }
 
     .data-value {
         font-weight: 700;
         color: var(--text-heading);
         text-align: right;
+        word-break: break-word;
+    }
+
+    .badge-status-verif {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-menunggu {
+        background: #fef3c7;
+        border: 1px solid #f59e0b;
+        color: #92400e;
+    }
+    [data-theme="dark"] .status-menunggu {
+        background: rgba(245, 158, 11, 0.15);
+        border-color: rgba(245, 158, 11, 0.4);
+        color: #fcd34d;
+    }
+
+    .status-terverifikasi {
+        background: #d1fae5;
+        border: 1px solid #10b981;
+        color: #065f46;
+    }
+    [data-theme="dark"] .status-terverifikasi {
+        background: rgba(16, 185, 129, 0.15);
+        border-color: rgba(16, 185, 129, 0.4);
+        color: #6ee7b7;
+    }
+
+    .status-ditolak {
+        background: #fee2e2;
+        border: 1px solid #ef4444;
+        color: #991b1b;
+    }
+    [data-theme="dark"] .status-ditolak {
+        background: rgba(239, 68, 68, 0.15);
+        border-color: rgba(239, 68, 68, 0.4);
+        color: #fca5a5;
+    }
+
+    .rekening-value {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: #047857;
+    }
+    [data-theme="dark"] .rekening-value {
+        color: #6ee7b7;
+    }
+
+    .gmaps-link {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #2563eb;
+        text-decoration: none;
+    }
+    [data-theme="dark"] .gmaps-link {
+        color: #93c5fd;
+    }
+    .gmaps-link:hover {
+        text-decoration: underline;
     }
 
     .ktp-preview-grid {
@@ -368,7 +437,10 @@
 @section('content')
 <div class="mobile-header">
     <span style="font-weight: 700;"><i class="bi bi-houses"></i> Pengurus Kampung</span>
-    <button class="hamburger" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+    <div style="display: flex; align-items: center; gap: 8px;">
+        @include('partials.theme_toggle', ['id' => 'pengurusPeternakShowMobileThemeToggle', 'iconOnly' => true])
+        <button class="hamburger" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+    </div>
 </div>
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
@@ -401,6 +473,16 @@
                         <a href="{{ route('pengurus_kampung.peternak.kirim_wa', $peternak->id) }}" target="_blank" style="padding: 0.7rem 1.25rem; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.35); color: #047857; border-radius: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
                             <i class="bi bi-whatsapp"></i> Kirim Akun via WA
                         </a>
+                    @elseif($peternak->isDitolak())
+                        <a href="{{ route('pengurus_kampung.peternak.kirim_wa', $peternak->id) }}" target="_blank" style="padding: 0.7rem 1.15rem; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #dc2626; border-radius: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+                            <i class="bi bi-whatsapp"></i> Kirim Info Penolakan WA
+                        </a>
+                        <form method="POST" action="{{ route('pengurus_kampung.peternak.verifikasi', $peternak->id) }}" onsubmit="return confirm('Pulihkan dan verifikasi akun peternak {{ addslashes($peternak->name) }}?')">
+                            @csrf
+                            <button type="submit" style="padding: 0.7rem 1.25rem; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                                <i class="bi bi-arrow-clockwise"></i> Pulihkan & Verifikasi
+                            </button>
+                        </form>
                     @endif
 
                     @if($peternak->no_telepon)
@@ -523,7 +605,7 @@
                 </div>
                 <div class="data-row">
                     <span class="data-label">No. Rekening</span>
-                    <span class="data-value" style="font-family: monospace; color: #6ee7b7;">{{ $peternak->nomor_rekening ?: '-' }}</span>
+                    <span class="data-value rekening-value">{{ $peternak->nomor_rekening ?: '-' }}</span>
                 </div>
 
                 <!-- Dokumen KTP -->
@@ -553,7 +635,7 @@
                     <div class="detail-section-title"><i class="bi bi-geo-alt"></i> Lokasi Kandang Sapi</div>
                     <div id="map-kandang"></div>
                     <div style="margin-top: 0.5rem; text-align: right;">
-                        <a href="https://www.google.com/maps?q={{ $peternak->latitude }},{{ $peternak->longitude }}" target="_blank" style="font-size: 0.78rem; color: #93c5fd; text-decoration: none;">
+                        <a href="https://www.google.com/maps?q={{ $peternak->latitude }},{{ $peternak->longitude }}" target="_blank" class="gmaps-link">
                             Buka di Google Maps <i class="bi bi-box-arrow-up-right"></i>
                         </a>
                     </div>

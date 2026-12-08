@@ -363,19 +363,50 @@
     <p>Isi data sapi yang ingin Anda jual.</p>
 </div>
 
+@php
+    $phpMaxFile = ini_get('upload_max_filesize') ?: '2M';
+    $phpMaxPost = ini_get('post_max_size') ?: '8M';
+    $toBytes = function ($val) {
+        $val = trim((string) $val);
+        $unit = strtolower(substr($val, -1));
+        $num = (float) $val;
+        return match ($unit) {
+            'g' => (int) ($num * 1024 * 1024 * 1024),
+            'm' => (int) ($num * 1024 * 1024),
+            'k' => (int) ($num * 1024),
+            default => (int) $num,
+        };
+    };
+    $maxFileBytes = $toBytes($phpMaxFile);
+    $maxPostBytes = $toBytes($phpMaxPost);
+    $videoMaxBytes = min($maxFileBytes, 50 * 1024 * 1024);
+    $videoMaxLabel = $maxFileBytes < 50 * 1024 * 1024 ? $phpMaxFile : '50MB';
+@endphp
+
+@if (request('upload_error') === 'too_large')
+    <ul class="form-error-list">
+        <li>
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            Ukuran berkas foto/video melebihi batas server PHP saat ini (Maks per berkas: <strong>{{ $phpMaxFile }}</strong>, Maks total unggahan: <strong>{{ $phpMaxPost }}</strong>). Silakan perkecil ukuran file atau jalankan server dengan <code>composer serve</code>.
+        </li>
+    </ul>
+@endif
+
 @if ($errors->any())
     <ul class="form-error-list">
         @foreach ($errors->all() as $error)
-            <li>⚠️ {{ $error }}</li>
+            <li><i class="bi bi-exclamation-triangle-fill"></i> {{ $error }}</li>
         @endforeach
     </ul>
 @endif
+
+<div id="client-upload-error" class="form-error-list" style="display: none;"></div>
 
 <form method="POST" action="{{ route('peternak.sapi.store') }}" enctype="multipart/form-data" id="form-tambah-sapi">
     @csrf
 
     <div class="form-card">
-        <h3>🐮 Informasi Sapi</h3>
+        <h3><i class="bi bi-info-circle"></i> Informasi Sapi</h3>
         <div class="form-grid">
             <div class="form-group">
                 <label class="form-label" for="jenis">Jenis Sapi</label>
@@ -421,11 +452,11 @@
                 <div class="tipe-toggle">
                     <label class="tipe-option">
                         <input type="radio" name="tipe_penjualan" value="order" {{ old('tipe_penjualan', 'order') === 'order' ? 'checked' : '' }} onchange="togglePreorder()">
-                        <span class="tipe-label tipe-order">🛒 Order</span>
+                        <span class="tipe-label tipe-order"><i class="bi bi-lightning-charge-fill"></i> Order</span>
                     </label>
                     <label class="tipe-option">
                         <input type="radio" name="tipe_penjualan" value="pre_order" {{ old('tipe_penjualan') === 'pre_order' ? 'checked' : '' }} onchange="togglePreorder()">
-                        <span class="tipe-label tipe-preorder">📋 Pre-Order</span>
+                        <span class="tipe-label tipe-preorder"><i class="bi bi-hourglass-split"></i> Pre-Order</span>
                     </label>
                 </div>
                 <div class="form-hint">Pilih "Order" untuk jual langsung, atau "Pre-Order" jika sapi belum tersedia saat ini.</div>
@@ -463,15 +494,15 @@
     </div>
 
     <div class="form-card" style="margin-top: 1.5rem;">
-        <h3>📸 Foto & Video</h3>
+        <h3><i class="bi bi-camera-video"></i> Foto & Video</h3>
         <div class="form-grid">
             <div class="form-group">
                 <label class="form-label">Foto Sapi (Bisa lebih dari 1)</label>
                 <div class="file-upload" id="foto-upload-area">
-                    <input type="file" name="foto[]" accept="image/*" id="foto-input" multiple onchange="handleFotoUpload(this)">
-                    <div class="file-upload-icon">📷</div>
+                    <input type="file" name="foto[]" accept="image/*,.heic,.heif" id="foto-input" multiple onchange="handleFotoUpload(this)">
+                    <div class="file-upload-icon"><i class="bi bi-camera"></i></div>
                     <div class="file-upload-text">Klik atau seret foto ke sini</div>
-                    <div class="file-upload-hint">Format: JPG, PNG, WebP (Kompresi otomatis aktif)</div>
+                    <div class="file-upload-hint">Format: JPG, PNG, WebP, HEIC/HEIF (Kompresi &amp; konversi otomatis aktif)</div>
                 </div>
                 <div id="foto-preview" style="display: none; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 1rem; margin-top: 1rem;"></div>
             </div>
@@ -479,18 +510,19 @@
             <div class="form-group">
                 <label class="form-label">Video Sapi (Bisa lebih dari 1)</label>
                 <div class="file-upload" id="video-upload-area">
-                    <input type="file" name="video[]" accept="video/*" id="video-input" multiple onchange="handleVideoUpload(this)">
-                    <div class="file-upload-icon">🎥</div>
-                    <div class="file-upload-text">Klik atau seret video ke sini</div>
-                    <div class="file-upload-hint">MP4, MOV, AVI, WebM — Maks 100MB per berkas</div>
+                    <input type="file" accept="video/*" id="video-input" multiple onchange="handleVideoUpload(this)">
+                    <div class="file-upload-icon"><i class="bi bi-camera-video"></i></div>
+                    <div class="file-upload-text">Klik atau pilih video dari HP Anda</div>
+                    <div class="file-upload-hint">MP4, MOV, AVI, WebM — Langsung dari kamera (hingga 500MB, diunggah bertahap &amp; dikompres otomatis)</div>
                 </div>
-                <div id="video-preview" style="display: none; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; margin-top: 1rem;"></div>
+                <div id="uploaded-videos-container"></div>
+                <div id="video-preview" style="display: none; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 0.85rem; margin-top: 1rem;"></div>
             </div>
         </div>
     </div>
 
     <div class="form-card" style="margin-top: 1.5rem;">
-        <h3>📍 Lokasi Kandang / Sapi</h3>
+        <h3><i class="bi bi-geo-alt-fill"></i> Lokasi Kandang / Sapi</h3>
         <div class="form-grid">
             <div class="form-group form-full">
                 <label class="form-label">Cari & Tentukan Lokasi Pada Peta</label>
@@ -498,7 +530,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                     <span class="form-hint">Geser penanda merah ke lokasi kandang atau klik langsung pada peta.</span>
                     <button type="button" class="gps-btn" onclick="getCurrentLocation()">
-                        🛰️ Gunakan Lokasi GPS Saya
+                        <i class="bi bi-crosshair"></i> Gunakan Lokasi GPS Saya
                     </button>
                 </div>
             </div>
@@ -516,7 +548,7 @@
             <div class="form-group form-full">
                 <label class="form-label">Keterangan Alamat Kandang (Dari Profil Anda)</label>
                 <div style="background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: 12px; padding: 0.85rem 1rem; font-size: 0.9rem; color: var(--text-primary); line-height: 1.5;">
-                    🏡 {{ auth()->user()->alamat ?? 'Alamat belum diatur di profil Anda.' }}
+                    <i class="bi bi-house-door"></i> {{ auth()->user()->alamat ?? 'Alamat belum diatur di profil Anda.' }}
                 </div>
                 <input type="hidden" name="lokasi" value="{{ auth()->user()->alamat }}">
                 <div class="form-hint" style="margin-top: 0.35rem;">Alamat ini diambil otomatis dari profil pendaftaran Anda agar Anda tidak perlu menginputnya kembali.</div>
@@ -525,19 +557,19 @@
     </div>
 
     <div class="form-card" style="margin-top: 1.5rem;">
-        <h3>🩺 Riwayat Kesehatan</h3>
+        <h3><i class="bi bi-heart-pulse"></i> Riwayat Kesehatan</h3>
         <div style="background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.25); border-radius: 10px; padding: 1rem; display: flex; align-items: center; gap: 0.75rem;">
-            <span style="font-size: 1.25rem;">⏳</span>
+            <span style="font-size: 1.25rem;"><i class="bi bi-hourglass-split" style="color: #f59e0b;"></i></span>
             <div>
-                <div style="font-size: 0.85rem; font-weight: 600; color: var(--accent-amber-text);">Belum Diperiksa</div>
-                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.15rem;">Riwayat kesehatan akan diisi dan diverifikasi oleh Mantri Hewan.</div>
+                <div style="font-size: 0.85rem; font-weight: 600; color: var(--accent-amber-text);">Menunggu Pemeriksaan Mantri Hewan</div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.15rem;">Data sapi akan dikirim ke Mantri Hewan terlebih dahulu. Sapi akan otomatis tampil di katalog publik setelah diperiksa dan dinyatakan <strong>Sehat</strong>.</div>
             </div>
         </div>
     </div>
 
     <div class="form-actions">
         <button type="submit" class="btn-submit" id="btn-simpan-sapi">
-            💾 Simpan Data Sapi
+            <i class="bi bi-floppy"></i> Simpan Data Sapi
         </button>
         <a href="{{ route('peternak.penjualan') }}" class="btn-cancel">
             Batal
@@ -559,7 +591,7 @@
                 } else {
                     html = '<video src="' + e.target.result + '" controls></video>';
                 }
-                html += '<div class="file-preview-name">✅ ' + file.name + '</div>';
+                html += '<div class="file-preview-name"><i class="bi bi-check-circle-fill" style="color: #10b981;"></i> ' + file.name + '</div>';
                 preview.innerHTML = html;
                 preview.style.display = 'block';
             };
@@ -591,6 +623,7 @@
 
 @section('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <script>
     let map, marker;
     const defaultLat = {{ auth()->user()->latitude ?? -6.2088 }};
@@ -667,13 +700,84 @@
         }
     }
 
-    async function compressImageFile(file, maxDimension = 1200, quality = 0.7) {
+    const SERVER_MAX_FILE_BYTES = {{ $maxFileBytes }};
+    const SERVER_MAX_POST_BYTES = {{ $maxPostBytes }};
+    const VIDEO_CHUNK_LIMIT_BYTES = 500 * 1024 * 1024; // 500 MB via chunked upload
+    const VIDEO_CHUNK_SIZE = 1024 * 1024; // 1 MB per potongan agar aman di semua server PHP
+    const CSRF_TOKEN = @json(csrf_token());
+    const CHUNK_UPLOAD_URL = @json(route('peternak.media.upload_video_chunk'));
+    const DELETE_TEMP_VIDEO_URL = @json(route('peternak.media.delete_temp_video'));
+    const SERVER_MAX_FILE_LABEL = @json($phpMaxFile);
+    const SERVER_MAX_POST_LABEL = @json($phpMaxPost);
+    let isCompressingPhotos = false;
+    let activeVideoUploads = 0;
+
+    function updateSubmitButtonState() {
+        const submitBtn = document.getElementById('btn-simpan-sapi');
+        if (!submitBtn) return;
+
+        if (isCompressingPhotos) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Mengompres foto...';
+        } else if (activeVideoUploads > 0) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-cloud-arrow-up"></i> Mengunggah video (' + activeVideoUploads + ')...';
+        } else {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-floppy"></i> Simpan Data Sapi';
+        }
+    }
+
+    function showClientUploadError(msg) {
+        const box = document.getElementById('client-upload-error');
+        if (!box) return;
+        if (!msg) {
+            box.style.display = 'none';
+            box.innerHTML = '';
+            return;
+        }
+        box.innerHTML = '<li style="list-style:none;"><i class="bi bi-exclamation-triangle-fill"></i> ' + msg + '</li>';
+        box.style.display = 'block';
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function isHeicFile(file) {
+        const name = (file.name || '').toLowerCase();
+        const type = (file.type || '').toLowerCase();
+        return name.endsWith('.heic') || name.endsWith('.heif') || type.includes('heic') || type.includes('heif');
+    }
+
+    async function convertHeicIfNeeded(file) {
+        if (!isHeicFile(file)) return file;
+        if (typeof heic2any === 'undefined') return file;
+        try {
+            const converted = await heic2any({
+                blob: file,
+                toType: 'image/jpeg',
+                quality: 0.82
+            });
+            const blob = Array.isArray(converted) ? converted[0] : converted;
+            return new File([blob], file.name.replace(/\.(heic|heif)$/i, '.jpg'), {
+                type: 'image/jpeg',
+                lastModified: Date.now()
+            });
+        } catch (err) {
+            console.warn('Browser HEIC conversion fallback to server:', err);
+            return file;
+        }
+    }
+
+    async function compressImageFile(file, maxDimension = 1200, quality = 0.72, forceJpeg = false) {
+        const isPng = !forceJpeg && ((file.type || '').toLowerCase() === 'image/png' || (file.name || '').toLowerCase().endsWith('.png'));
+        const targetMime = isPng ? 'image/png' : 'image/jpeg';
+        const targetExt = isPng ? '.png' : '.jpg';
+
         return new Promise((resolve) => {
             const reader = new FileReader();
-            reader.readAsDataURL(file);
+            reader.onerror = () => resolve(file);
             reader.onload = function(event) {
                 const img = new Image();
-                img.src = event.target.result;
+                img.onerror = () => resolve(file);
                 img.onload = function() {
                     let width = img.width;
                     let height = img.height;
@@ -695,14 +799,20 @@
                     ctx.drawImage(img, 0, 0, width, height);
 
                     canvas.toBlob((blob) => {
-                        const compressedFile = new File([blob], file.name.replace(/\.[^/.]+$/, "") + ".jpg", {
-                            type: "image/jpeg",
+                        if (!blob) {
+                            resolve(file);
+                            return;
+                        }
+                        const compressedFile = new File([blob], file.name.replace(/\.[^/.]+$/, "") + targetExt, {
+                            type: targetMime,
                             lastModified: Date.now()
                         });
                         resolve(compressedFile);
-                    }, 'image/jpeg', quality);
+                    }, targetMime, quality);
                 };
+                img.src = event.target.result;
             };
+            reader.readAsDataURL(file);
         });
     }
 
@@ -710,9 +820,13 @@
         const previewContainer = document.getElementById('foto-preview');
         previewContainer.innerHTML = '';
         previewContainer.style.display = 'grid';
+        showClientUploadError('');
 
         const files = input.files;
         if (!files.length) return;
+
+        isCompressingPhotos = true;
+        updateSubmitButtonState();
 
         const dt = new DataTransfer();
         
@@ -721,51 +835,71 @@
         loadingIndicator.style.fontSize = '0.8rem';
         loadingIndicator.style.color = '#10b981';
         loadingIndicator.style.fontWeight = '600';
-        loadingIndicator.innerText = '⏳ Sedang mengompres gambar...';
+        loadingIndicator.innerText = 'Sedang mengompres gambar otomatis...';
         previewContainer.appendChild(loadingIndicator);
 
         for (let i = 0; i < files.length; i++) {
             const file = files[i];
-            if (file.type.startsWith('image/')) {
+            const isHeic = isHeicFile(file);
+            if (file.type.startsWith('image/') || isHeic) {
                 try {
-                    const compressedFile = await compressImageFile(file);
+                    if (isHeic) {
+                        loadingIndicator.innerText = 'Mengonversi foto HEIC & mengompres...';
+                    }
+                    const readyFile = await convertHeicIfNeeded(file);
+                    let compressedFile = isHeicFile(readyFile)
+                        ? readyFile
+                        : await compressImageFile(readyFile, 1200, 0.72, false);
+
+                    // Jika hasil kompresi masih > 1.5MB, kompres ulang lebih ringan agar selalu lolos upload
+                    if (!isHeicFile(compressedFile) && compressedFile.size > 1.5 * 1024 * 1024) {
+                        compressedFile = await compressImageFile(readyFile, 960, 0.62, true);
+                    }
                     dt.items.add(compressedFile);
 
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
+                    if (isHeicFile(compressedFile)) {
                         const previewItem = document.createElement('div');
-                        previewItem.style.position = 'relative';
-                        previewItem.style.borderRadius = '8px';
-                        previewItem.style.overflow = 'hidden';
-                        previewItem.style.border = '1px solid rgba(148,163,184,0.1)';
-                        
-                        const img = document.createElement('img');
-                        img.src = e.target.result;
-                        img.style.width = '100%';
-                        img.style.height = '100px';
-                        img.style.objectFit = 'cover';
-                        
-                        const sizeBadge = document.createElement('div');
-                        sizeBadge.style.position = 'absolute';
-                        sizeBadge.style.bottom = '4px';
-                        sizeBadge.style.left = '4px';
-                        sizeBadge.style.background = 'rgba(15,23,42,0.85)';
-                        sizeBadge.style.color = '#6ee7b7';
-                        sizeBadge.style.fontSize = '9px';
-                        sizeBadge.style.padding = '2px 4px';
-                        sizeBadge.style.borderRadius = '4px';
-                        sizeBadge.style.fontWeight = '600';
-                        
-                        const originalKB = (file.size / 1024).toFixed(0);
-                        const compressedKB = (compressedFile.size / 1024).toFixed(0);
-                        sizeBadge.innerText = `${compressedKB} KB`;
-                        sizeBadge.title = `Original: ${originalKB} KB`;
-
-                        previewItem.appendChild(img);
-                        previewItem.appendChild(sizeBadge);
+                        previewItem.style.cssText = 'position:relative; border-radius:8px; padding:0.75rem 0.5rem; background:var(--bg-muted); border:1px solid var(--border-color); text-align:center; font-size:0.74rem; color:var(--text-heading);';
+                        previewItem.innerHTML = `<i class="bi bi-file-earmark-image" style="font-size:1.5rem; color:#10b981; display:block; margin-bottom:4px;"></i><div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${file.name}</div><div style="font-size:0.68rem; color:var(--text-secondary);">HEIC (konversi di server)</div>`;
                         previewContainer.appendChild(previewItem);
-                    };
-                    reader.readAsDataURL(compressedFile);
+                    } else {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            const previewItem = document.createElement('div');
+                            previewItem.style.position = 'relative';
+                            previewItem.style.borderRadius = '8px';
+                            previewItem.style.overflow = 'hidden';
+                            previewItem.style.border = '1px solid rgba(148,163,184,0.15)';
+                            
+                            const img = document.createElement('img');
+                            img.src = e.target.result;
+                            img.style.width = '100%';
+                            img.style.height = '100px';
+                            img.style.objectFit = 'cover';
+                            
+                            const sizeBadge = document.createElement('div');
+                            sizeBadge.style.position = 'absolute';
+                            sizeBadge.style.bottom = '4px';
+                            sizeBadge.style.left = '4px';
+                            sizeBadge.style.background = 'rgba(15,23,42,0.85)';
+                            sizeBadge.style.color = '#6ee7b7';
+                            sizeBadge.style.fontSize = '9px';
+                            sizeBadge.style.padding = '2px 5px';
+                            sizeBadge.style.borderRadius = '4px';
+                            sizeBadge.style.fontWeight = '600';
+                            
+                            const originalKB = (file.size / 1024).toFixed(0);
+                            const compressedKB = (compressedFile.size / 1024).toFixed(0);
+                            const extTag = compressedFile.type === 'image/png' ? 'PNG' : (isHeic ? 'HEIC→JPG' : 'JPG');
+                            sizeBadge.innerText = `${extTag} • ${compressedKB} KB`;
+                            sizeBadge.title = `Original: ${originalKB} KB`;
+
+                            previewItem.appendChild(img);
+                            previewItem.appendChild(sizeBadge);
+                            previewContainer.appendChild(previewItem);
+                        };
+                        reader.readAsDataURL(compressedFile);
+                    }
                 } catch (e) {
                     console.error(e);
                     dt.items.add(file);
@@ -777,52 +911,166 @@
 
         loadingIndicator.remove();
         input.files = dt.files;
+
+        isCompressingPhotos = false;
+        updateSubmitButtonState();
     }
 
-    function handleVideoUpload(input) {
+    async function handleVideoUpload(input) {
         const previewContainer = document.getElementById('video-preview');
-        previewContainer.innerHTML = '';
+        const hiddenContainer = document.getElementById('uploaded-videos-container');
         previewContainer.style.display = 'grid';
+        showClientUploadError('');
 
-        const files = input.files;
+        const files = Array.from(input.files || []);
+        input.value = ''; // Kosongkan file input agar video tidak ikut terkirim ulang saat submit form
         if (!files.length) return;
 
-        for (let i = 0; i < files.length; i++) {
-            const file = files[i];
-            
+        for (const file of files) {
+            if (file.size > VIDEO_CHUNK_LIMIT_BYTES) {
+                const fileMB = (file.size / (1024 * 1024)).toFixed(1);
+                showClientUploadError(`Video "${file.name}" (${fileMB} MB) melebihi batas maksimal 500 MB.`);
+                continue;
+            }
+
+            const uploadId = 'v' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
             const previewItem = document.createElement('div');
             previewItem.style.position = 'relative';
-            previewItem.style.borderRadius = '8px';
-            previewItem.style.overflow = 'hidden';
-            previewItem.style.padding = '0.5rem';
-            previewItem.style.background = 'rgba(15,23,42,0.4)';
-            previewItem.style.border = '1px solid rgba(148,163,184,0.1)';
-            
-            const videoIcon = document.createElement('div');
-            videoIcon.innerText = '🎥 Video';
-            videoIcon.style.fontSize = '0.8rem';
-            videoIcon.style.fontWeight = '600';
-            videoIcon.style.color = '#3b82f6';
-            videoIcon.style.marginBottom = '4px';
+            previewItem.style.borderRadius = '10px';
+            previewItem.style.padding = '0.65rem';
+            previewItem.style.background = 'var(--bg-muted, rgba(15,23,42,0.4))';
+            previewItem.style.border = '1px solid var(--border-color, rgba(148,163,184,0.2))';
 
-            const nameLabel = document.createElement('div');
-            nameLabel.innerText = file.name;
-            nameLabel.style.fontSize = '0.7rem';
-            nameLabel.style.color = '#94a3b8';
-            nameLabel.style.whiteSpace = 'nowrap';
-            nameLabel.style.overflow = 'hidden';
-            nameLabel.style.textOverflow = 'ellipsis';
-
-            const sizeLabel = document.createElement('div');
-            sizeLabel.innerText = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
-            sizeLabel.style.fontSize = '0.7rem';
-            sizeLabel.style.color = '#64748b';
-
-            previewItem.appendChild(videoIcon);
-            previewItem.appendChild(nameLabel);
-            previewItem.appendChild(sizeLabel);
+            const fileMB = (file.size / (1024 * 1024)).toFixed(1);
+            previewItem.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                    <span style="font-size:0.78rem; font-weight:700; color:#3b82f6; display:flex; align-items:center; gap:4px;">
+                        <i class="bi bi-camera-video-fill"></i> Video
+                    </span>
+                    <button type="button" class="btn-remove-vid" style="display:none; background:rgba(239,68,68,0.15); color:#ef4444; border:none; width:22px; height:22px; border-radius:6px; cursor:pointer; font-size:0.72rem; align-items:center; justify-content:center;" title="Hapus video">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <div style="font-size:0.74rem; color:var(--text-heading); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${file.name}">${file.name}</div>
+                <div class="vid-status" style="font-size:0.71rem; color:var(--text-secondary); margin-top:3px;">Mengunggah ${fileMB} MB... 0%</div>
+                <div style="width:100%; height:5px; background:rgba(148,163,184,0.25); border-radius:99px; overflow:hidden; margin-top:6px;">
+                    <div class="vid-progress-bar" style="width:0%; height:100%; background:linear-gradient(90deg, #10b981, #3b82f6); transition:width 0.15s ease;"></div>
+                </div>
+            `;
             previewContainer.appendChild(previewItem);
+
+            const statusEl = previewItem.querySelector('.vid-status');
+            const progressBar = previewItem.querySelector('.vid-progress-bar');
+            const removeBtn = previewItem.querySelector('.btn-remove-vid');
+
+            activeVideoUploads++;
+            updateSubmitButtonState();
+
+            try {
+                const totalChunks = Math.max(1, Math.ceil(file.size / VIDEO_CHUNK_SIZE));
+                let resultData = null;
+
+                for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
+                    const start = chunkIndex * VIDEO_CHUNK_SIZE;
+                    const end = Math.min(file.size, start + VIDEO_CHUNK_SIZE);
+                    const chunkBlob = file.slice(start, end);
+
+                    const formData = new FormData();
+                    formData.append('upload_id', uploadId);
+                    formData.append('chunk_index', chunkIndex);
+                    formData.append('total_chunks', totalChunks);
+                    formData.append('filename', file.name);
+                    formData.append('chunk', chunkBlob, file.name);
+
+                    const resp = await fetch(CHUNK_UPLOAD_URL, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': CSRF_TOKEN,
+                            'Accept': 'application/json'
+                        },
+                        body: formData
+                    });
+
+                    const json = await resp.json();
+                    if (!resp.ok || json.status === 'error') {
+                        throw new Error(json.message || 'Gagal mengunggah potongan video.');
+                    }
+
+                    const pct = Math.round(((chunkIndex + 1) / totalChunks) * 100);
+                    progressBar.style.width = pct + '%';
+
+                    if (chunkIndex === totalChunks - 1) {
+                        resultData = json;
+                    } else if (pct >= 98) {
+                        statusEl.textContent = 'Memproses & mengompres video...';
+                    } else {
+                        statusEl.textContent = `Mengunggah ${fileMB} MB... ${pct}%`;
+                    }
+                }
+
+                if (resultData && resultData.path) {
+                    const hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = 'uploaded_videos[]';
+                    hiddenInput.value = resultData.path;
+                    hiddenContainer.appendChild(hiddenInput);
+
+                    progressBar.style.width = '100%';
+                    progressBar.style.background = '#10b981';
+                    const sizeNote = resultData.compressed
+                        ? `Terkompres: ${resultData.final_size_mb} MB (dari ${resultData.original_size_mb} MB)`
+                        : `Siap disimpan (${resultData.final_size_mb} MB)`;
+                    statusEl.style.color = '#10b981';
+                    statusEl.style.fontWeight = '600';
+                    statusEl.innerHTML = `<i class="bi bi-check-circle-fill"></i> ${sizeNote}`;
+
+                    removeBtn.style.display = 'inline-flex';
+                    removeBtn.onclick = function() {
+                        hiddenInput.remove();
+                        previewItem.remove();
+                        fetch(DELETE_TEMP_VIDEO_URL, {
+                            method: 'DELETE',
+                            headers: {
+                                'X-CSRF-TOKEN': CSRF_TOKEN,
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({ path: resultData.path })
+                        }).catch(() => {});
+                    };
+                }
+            } catch (err) {
+                console.error(err);
+                progressBar.style.background = '#ef4444';
+                statusEl.style.color = '#ef4444';
+                statusEl.textContent = 'Gagal: ' + (err.message || 'Kesalahan jaringan');
+                showClientUploadError(`Gagal mengunggah video "${file.name}": ${err.message || 'Coba ulangi kembali.'}`);
+                removeBtn.style.display = 'inline-flex';
+                removeBtn.onclick = () => previewItem.remove();
+            } finally {
+                activeVideoUploads = Math.max(0, activeVideoUploads - 1);
+                updateSubmitButtonState();
+            }
         }
     }
+
+    document.getElementById('form-tambah-sapi')?.addEventListener('submit', function(e) {
+        if (isCompressingPhotos || activeVideoUploads > 0) {
+            e.preventDefault();
+            showClientUploadError('Mohon tunggu sebentar, proses unggah foto/video sedang berlangsung...');
+            return;
+        }
+        const fotoInput = document.getElementById('foto-input');
+        let totalSize = 0;
+
+        for (const f of (fotoInput?.files || [])) {
+            totalSize += f.size;
+        }
+        if (totalSize > SERVER_MAX_POST_BYTES) {
+            e.preventDefault();
+            const totalMB = (totalSize / (1024 * 1024)).toFixed(1);
+            showClientUploadError(`Total ukuran foto (${totalMB} MB) melebihi batas pengiriman server (${SERVER_MAX_POST_LABEL}). Kurangi jumlah foto dalam sekali unggah.`);
+        }
+    });
 </script>
 @endsection

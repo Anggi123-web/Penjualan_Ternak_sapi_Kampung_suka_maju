@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 
     <!-- Unified SIPETER Design System & Dark/Light Mode Theme -->
-    <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ file_exists(public_path('css/theme.css')) ? filemtime(public_path('css/theme.css')) : time() }}">
     <script src="{{ asset('js/theme-manager.js') }}"></script>
 
     <style>
@@ -110,25 +110,35 @@
             padding: 1.5rem;
         }
 
+        .register-container > div:not(.register-card) {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+        }
+
         /* Header Bar */
         .register-header-bar {
             display: flex;
             align-items: center;
             gap: 1.25rem;
             margin-bottom: 1.5rem;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
         }
 
         .header-logo-box {
             width: auto;
             max-width: 190px;
             height: 56px;
-            padding: 4px 10px;
-            border: 1px solid rgba(148, 163, 184, 0.15);
+            padding: 4px 0;
+            border: none;
             border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--bg-card, rgba(15, 23, 42, 0.5));
+            background: transparent;
             overflow: hidden;
             flex-shrink: 0;
         }
@@ -153,6 +163,9 @@
             justify-content: flex-end;
             gap: 0.5rem;
             margin-bottom: 1.25rem;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
         }
 
         .role-tab {
@@ -161,8 +174,8 @@
             font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
-            border: 2px solid var(--border-color, rgba(148, 163, 184, 0.2));
-            background: var(--bg-card, rgba(30, 41, 59, 0.5));
+            border: 1.5px solid var(--border-color, rgba(148, 163, 184, 0.25));
+            background: rgba(148, 163, 184, 0.08);
             color: var(--text-secondary, #475569);
             transition: all 0.3s ease;
             font-family: 'Inter', sans-serif;
@@ -171,6 +184,7 @@
         .role-tab:hover {
             border-color: var(--green-brand, #10b981);
             color: var(--text-primary, #0f172a);
+            background: rgba(16, 185, 129, 0.08);
         }
 
         .role-tab.active {
@@ -582,20 +596,61 @@
             font-size: 0.85rem;
             font-weight: 500;
             color: var(--text-muted, #64748b);
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .register-container {
+                max-width: 95%;
+                margin-top: 2.5rem;
+            }
         }
 
         @media (max-width: 640px) {
+            body {
+                padding: 1rem 0.75rem 2.5rem 0.75rem;
+            }
+
+            .auth-top-left,
+            .auth-top-right {
+                top: 12px !important;
+            }
+            .auth-top-left {
+                left: 12px !important;
+            }
+            .auth-top-right {
+                right: 12px !important;
+            }
+
+            .register-container {
+                margin-top: 3.5rem !important;
+                padding: 0 !important;
+                max-width: 100%;
+            }
+
             .register-card {
-                padding: 2rem 1.25rem;
+                padding: 1.5rem 1.15rem;
+                border-radius: 20px;
             }
 
             .form-row,
             .form-row-3 {
                 grid-template-columns: 1fr;
+                gap: 0.75rem;
             }
 
             .role-tabs {
                 justify-content: center;
+                width: 100%;
+            }
+
+            .role-tab {
+                flex: 1;
+                text-align: center;
+                padding: 0.6rem 0.85rem;
+                font-size: 0.85rem;
             }
 
             .register-header-bar {
@@ -606,6 +661,40 @@
 
             .header-title {
                 font-size: 1.35rem;
+            }
+
+            .form-input {
+                font-size: 16px !important;
+                min-height: 44px;
+            }
+
+            .btn-submit {
+                min-height: 48px;
+                font-size: 0.95rem;
+            }
+
+            .peternak-verif-box {
+                padding: 0.75rem 0.9rem;
+                font-size: 0.82rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .register-card {
+                padding: 1.25rem 0.9rem;
+                border-radius: 16px;
+            }
+
+            .header-logo-box img {
+                height: 38px;
+            }
+
+            .header-title {
+                font-size: 1.2rem;
+            }
+
+            #map {
+                min-height: 160px;
             }
         }
 
@@ -639,13 +728,13 @@
     </style>
 </head>
 <body>
-    <div style="position: fixed; top: 20px; left: 24px; z-index: 100;">
+    <div class="auth-top-left" style="position: fixed; top: 20px; left: 24px; z-index: 100;">
         <a href="{{ route('beranda') }}" class="sipeter-back-btn" title="Kembali ke Beranda">
             <i class="bi bi-arrow-left"></i> Beranda
         </a>
     </div>
 
-    <div style="position: fixed; top: 20px; right: 24px; z-index: 100;">
+    <div class="auth-top-right" style="position: fixed; top: 20px; right: 24px; z-index: 100;">
         @include('partials.theme_toggle', ['id' => 'registerThemeToggle'])
     </div>
 
@@ -656,9 +745,9 @@
 
     <div class="register-container" style="margin-top: 2rem;">
         {{-- Header Bar: Logo + Title --}}
-        <div class="register-header-bar" style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="register-header-bar" style="display: flex; justify-content: space-between; align-items: center; background: transparent !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important;">
             <div style="display: flex; align-items: center; gap: 1.25rem;">
-                <a href="{{ route('beranda') }}" class="header-logo-box" title="Kembali ke Beranda" style="text-decoration: none;">
+                <a href="{{ route('beranda') }}" class="header-logo-box" title="Kembali ke Beranda" style="text-decoration: none; background: transparent !important; border: none !important; box-shadow: none !important;">
                     <img src="{{ asset('images/sipeter_logo.png') }}" class="sipeter-brand-logo" alt="SIPETER Logo">
                 </a>
                 <h1 class="header-title">Registrasi</h1>
@@ -671,17 +760,17 @@
         </div>
 
         {{-- Role Tabs --}}
-        <div class="role-tabs">
+        <div class="role-tabs" style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-bottom: 1.25rem; background: transparent !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important;">
             <button type="button" class="role-tab" id="tab-peternak" data-role="peternak" onclick="switchRole('peternak')">
-                🐄 Peternak
+                <i class="bi bi-piggy-bank"></i> Peternak
             </button>
             <button type="button" class="role-tab" id="tab-pembeli" data-role="pembeli" onclick="switchRole('pembeli')">
-                🛒 Pembeli
+                <i class="bi bi-cart3"></i> Pembeli
             </button>
         </div>
 
         {{-- Notice Verifikasi Peternak --}}
-        <div id="peternak-verif-notice" class="peternak-verif-box">
+        <div id="peternak-verif-notice" class="peternak-verif-box" style="background: rgba(16, 185, 129, 0.1) !important; border: 1.5px solid rgba(16, 185, 129, 0.3) !important; box-shadow: none !important; backdrop-filter: none !important;">
             <div style="width: 38px; height: 38px; border-radius: 10px; background: #10b981; color: white; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
                 <i class="bi bi-shield-check"></i>
             </div>
@@ -781,13 +870,13 @@
                             placeholder="Contoh: Kampung Suka Maju, Kecamatan Abung Selatan, Kabupaten Lampung Utara, Lampung"
                             style="flex: 1; min-height: 180px;"
                         >{{ old('alamat') }}</textarea>
-                        <span class="form-hint">💡 Urutan: Kampung/Desa, Kecamatan, Kabupaten, Provinsi — peta otomatis mencari lokasi.</span>
+                        <span class="form-hint"><i class="bi bi-lightbulb"></i> Urutan: Kampung/Desa, Kecamatan, Kabupaten, Provinsi — peta otomatis mencari lokasi.</span>
                     </div>
                     <div style="display: flex; flex-direction: column;">
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
                             <label class="form-label" style="margin-bottom: 0;">Detail Lokasi Map</label>
                             <button type="button" class="btn-gps" onclick="getCurrentLocation()" style="margin-bottom: 0;">
-                                🛰️ GPS Saya
+                                <i class="bi bi-crosshair"></i> GPS Saya
                             </button>
                         </div>
                         <div id="map" style="flex: 1; min-height: 180px;"></div>
@@ -834,7 +923,7 @@
                         <label class="form-label">Foto KTP</label>
                         <div class="file-upload-area" id="ktp-upload-area">
                             <input type="file" name="foto_ktp" id="foto_ktp" accept="image/jpeg,image/png,image/jpg" onchange="handleFileSelect(this, 'ktp-upload-area', 'ktp-file-name', 'ktp-preview')">
-                            <div class="file-upload-icon">📄</div>
+                            <div class="file-upload-icon"><i class="bi bi-card-heading"></i></div>
                             <div class="file-upload-text">Klik untuk pilih file</div>
                             <img id="ktp-preview" class="file-upload-preview" alt="Preview Foto KTP">
                             <div class="file-upload-name" id="ktp-file-name"></div>
@@ -845,7 +934,7 @@
                         <label class="form-label">Foto Selfie dengan KTP</label>
                         <div class="file-upload-area" id="selfie-upload-area">
                             <input type="file" name="foto_selfie_ktp" id="foto_selfie_ktp" accept="image/jpeg,image/png,image/jpg" onchange="handleFileSelect(this, 'selfie-upload-area', 'selfie-file-name', 'selfie-preview')">
-                            <div class="file-upload-icon">🤳</div>
+                            <div class="file-upload-icon"><i class="bi bi-person-bounding-box"></i></div>
                             <div class="file-upload-text">Klik untuk pilih file</div>
                             <img id="selfie-preview" class="file-upload-preview" alt="Preview Foto Selfie dengan KTP">
                             <div class="file-upload-name" id="selfie-file-name"></div>
@@ -1071,7 +1160,7 @@
 
             const mapStatus = document.getElementById('map-status');
             if (mapStatus) {
-                mapStatus.textContent = '🔍 Mencari lokasi...';
+                mapStatus.textContent = 'Mencari lokasi...';
                 mapStatus.style.color = '#f59e0b';
             }
 
@@ -1089,19 +1178,19 @@
                         lngInput.value = lng.toFixed(8);
 
                         if (mapStatus) {
-                            mapStatus.textContent = '✅ Lokasi ditemukan — geser marker untuk titik tepat';
+                            mapStatus.textContent = 'Lokasi ditemukan — geser marker untuk titik tepat';
                             mapStatus.style.color = '#10b981';
                         }
                     } else {
                         if (mapStatus) {
-                            mapStatus.textContent = '⚠️ Lokasi tidak ditemukan, coba lebih spesifik';
+                            mapStatus.textContent = 'Lokasi tidak ditemukan, coba lebih spesifik';
                             mapStatus.style.color = '#f59e0b';
                         }
                     }
                 })
                 .catch(() => {
                     if (mapStatus) {
-                        mapStatus.textContent = '❌ Gagal mencari lokasi';
+                        mapStatus.textContent = 'Gagal mencari lokasi';
                         mapStatus.style.color = '#ef4444';
                     }
                 });
@@ -1121,7 +1210,7 @@
 
                     const mapStatus = document.getElementById('map-status');
                     if (mapStatus) {
-                        mapStatus.textContent = '✅ Lokasi GPS ditemukan — geser marker untuk titik tepat';
+                        mapStatus.textContent = 'Lokasi GPS ditemukan — geser marker untuk titik tepat';
                         mapStatus.style.color = '#10b981';
                     }
                 }, function(error) {

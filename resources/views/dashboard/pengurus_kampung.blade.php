@@ -110,8 +110,9 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 0.85rem;
         padding: 0.85rem 0;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.05);
+        border-bottom: 1px solid var(--border-color);
     }
 
     .item-row:last-child {
@@ -127,20 +128,28 @@
         display: flex;
         align-items: center;
         gap: 0.85rem;
+        min-width: 0;
+        flex: 1;
     }
 
     .user-avatar-sm {
         width: 40px;
         height: 40px;
         border-radius: 12px;
-        background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(124,58,237,0.3));
+        background: linear-gradient(135deg, rgba(139,92,246,0.18), rgba(124,58,237,0.12));
         border: 1px solid rgba(139,92,246,0.3);
-        color: #c4b5fd;
-        font-weight: 700;
+        color: #6d28d9;
+        font-weight: 800;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.95rem;
+        font-size: 0.92rem;
+        flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .user-avatar-sm {
+        background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(124,58,237,0.25));
+        color: #c4b5fd;
     }
 
     .pending-verif-banner {
@@ -389,18 +398,18 @@
                             <div class="user-avatar-sm">
                                 {{ strtoupper(substr($p->name, 0, 2)) }}
                             </div>
-                            <div>
-                                <h4 style="font-size: 0.92rem; font-weight: 700; margin-bottom: 0.15rem; color: var(--text-heading);">{{ $p->name }}</h4>
-                                <span style="font-size: 0.78rem; color: var(--text-secondary);">
-                                    <i class="bi bi-geo-alt"></i> {{ Str::limit($p->alamat ?: 'Alamat belum diatur', 30) }}
+                            <div style="min-width: 0; flex: 1;">
+                                <h4 style="font-size: 0.92rem; font-weight: 700; margin-bottom: 0.15rem; color: var(--text-heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $p->name }}</h4>
+                                <span style="font-size: 0.78rem; color: var(--text-secondary); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    <i class="bi bi-geo-alt"></i> {{ $p->alamat ?: 'Alamat belum diatur' }}
                                 </span>
                             </div>
                         </div>
-                        <div style="text-align: right;">
-                            <span class="peternak-sapi-badge">
+                        <div style="text-align: right; flex-shrink: 0;">
+                            <span class="peternak-sapi-badge" style="white-space: nowrap;">
                                 {{ $p->sapis_count }} Sapi
                             </span>
-                            <a href="{{ route('pengurus_kampung.peternak.show', $p->id) }}" class="peternak-detail-link">
+                            <a href="{{ route('pengurus_kampung.peternak.show', $p->id) }}" class="peternak-detail-link" style="white-space: nowrap;">
                                 Detail <i class="bi bi-arrow-right"></i>
                             </a>
                         </div>

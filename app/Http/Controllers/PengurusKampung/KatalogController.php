@@ -66,6 +66,11 @@ class KatalogController extends Controller
     public function toggleStatus($id)
     {
         $sapi = Sapi::findOrFail($id);
+
+        if (!$sapi->is_active && $sapi->status_kesehatan !== 'sehat') {
+            return back()->with('error', "Katalog sapi {$sapi->jenis} (ID #{$sapi->id}) tidak dapat diaktifkan ke publik karena belum dinyatakan Sehat oleh Mantri Hewan.");
+        }
+
         $sapi->is_active = !$sapi->is_active;
         $sapi->save();
 

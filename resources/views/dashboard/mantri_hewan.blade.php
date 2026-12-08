@@ -397,7 +397,7 @@
                                     @if ($sapi->first_foto)
                                         <img src="{{ asset('storage/' . $sapi->first_foto) }}" alt="{{ $sapi->jenis }}" class="table-sapi-thumb">
                                     @else
-                                        <div class="table-sapi-thumb-placeholder">🐮</div>
+                                        <div class="table-sapi-thumb-placeholder"><i class="bi bi-image"></i></div>
                                     @endif
                                     <div>
                                         <div style="font-weight: 700; color: var(--text-heading); font-size: 0.92rem;">

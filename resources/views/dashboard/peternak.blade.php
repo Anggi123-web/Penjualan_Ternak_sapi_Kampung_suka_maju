@@ -60,12 +60,24 @@
         color: var(--green-brand) !important;
     }
 
-    /* ═══ Stats Grid (6 Cards) ═══ */
+    /* ═══ Stats Grid (4 Cards) ═══ */
     .dashboard-stats-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 1rem;
         margin-bottom: 2rem;
+    }
+
+    @media (max-width: 1100px) {
+        .dashboard-stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 540px) {
+        .dashboard-stats-grid {
+            grid-template-columns: 1fr;
+        }
     }
 
     .dash-stat-card {
@@ -208,11 +220,21 @@
 
     /* ═══ Recent Orders Table ═══ */
     .recent-orders-card {
-        background: var(--bg-card);
+        background: var(--bg-surface, var(--bg-card));
         border: 1px solid var(--border-color);
         border-radius: 16px;
-        padding: 1.35rem 1.5rem;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+    }
+
+    .recent-orders-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding: 1.15rem 1.4rem;
+        border-bottom: 1px solid var(--border-color);
     }
 
     .table-responsive {
@@ -224,26 +246,28 @@
     .dash-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.85rem;
+        font-size: 0.86rem;
         text-align: left;
     }
 
     .dash-table th {
-        padding: 0.75rem 1rem;
+        padding: 0.85rem 1.1rem;
         font-weight: 700;
-        font-size: 0.75rem;
+        font-size: 0.73rem;
         color: var(--text-secondary);
         text-transform: uppercase;
-        letter-spacing: 0.04em;
-        border-bottom: 1px solid var(--border-color);
+        letter-spacing: 0.05em;
+        border-bottom: 1.5px solid var(--border-color);
         background: var(--bg-muted);
+        white-space: nowrap;
     }
 
     .dash-table td {
-        padding: 0.9rem 1rem;
+        padding: 0.85rem 1.1rem;
         border-bottom: 1px solid var(--border-color);
         color: var(--text-primary);
         vertical-align: middle;
+        white-space: nowrap;
     }
 
     .dash-table tr:last-child td {
@@ -251,18 +275,244 @@
     }
 
     .dash-table tr:hover td {
-        background: rgba(16, 185, 129, 0.03);
+        background: rgba(16, 185, 129, 0.04);
     }
 
     .badge-status-chip {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        font-size: 0.75rem;
+        font-size: 0.74rem;
         font-weight: 700;
-        padding: 3px 10px;
-        border-radius: 999px;
+        padding: 4px 10px;
+        border-radius: 8px;
         white-space: nowrap;
+    }
+
+    .btn-order-detail {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        height: 34px;
+        padding: 0 0.85rem;
+        border-radius: 9px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--green-brand), var(--green-hover));
+        color: #ffffff;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .btn-order-detail:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px var(--green-glow);
+    }
+
+    /* Order Detail Modal */
+    .modal-peternak-order {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(5px);
+        z-index: 999;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .modal-peternak-order.open {
+        display: flex;
+    }
+
+    .modal-peternak-card {
+        background: var(--bg-surface, var(--bg-card));
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        max-width: 540px;
+        width: 100%;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+        animation: popOrderModal 0.2s ease-out;
+    }
+
+    @keyframes popOrderModal {
+        from { transform: scale(0.96); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-p-head {
+        padding: 1.1rem 1.4rem;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-p-head h4 {
+        margin: 0;
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: var(--text-heading);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .modal-p-close {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        font-size: 1.45rem;
+        cursor: pointer;
+        line-height: 1;
+        padding: 2px 6px;
+        border-radius: 6px;
+    }
+
+    .modal-p-close:hover {
+        background: var(--bg-muted);
+        color: var(--text-heading);
+    }
+
+    .modal-p-body {
+        padding: 1.3rem 1.4rem;
+        overflow-y: auto;
+    }
+
+    .modal-p-foot {
+        padding: 1rem 1.4rem;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        background: var(--bg-muted);
+    }
+
+    .order-sapi-preview {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 0.85rem;
+        background: var(--bg-muted);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        margin-bottom: 0.95rem;
+    }
+
+    .order-sapi-preview img {
+        width: 56px;
+        height: 56px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 1px solid var(--border-color);
+        flex-shrink: 0;
+    }
+
+    .order-detail-group {
+        background: var(--bg-muted);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 0.9rem 1.05rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .order-detail-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .order-detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 0.35rem 0;
+        font-size: 0.85rem;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    .order-detail-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .order-detail-row span:first-child {
+        color: var(--text-secondary);
+        flex-shrink: 0;
+    }
+
+    .order-detail-row strong {
+        color: var(--text-heading);
+        text-align: right;
+        word-break: break-word;
+    }
+
+    @media (max-width: 768px) {
+        .dash-table thead {
+            display: none;
+        }
+
+        .dash-table,
+        .dash-table tbody,
+        .dash-table tr,
+        .dash-table td {
+            display: block;
+            width: 100%;
+            white-space: normal;
+        }
+
+        .dash-table tbody tr {
+            padding: 1rem;
+            border-bottom: 1.5px solid var(--border-color);
+        }
+
+        .dash-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .dash-table tbody td {
+            padding: 0.38rem 0;
+            border-bottom: none !important;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            text-align: left !important;
+        }
+
+        .dash-table tbody td::before {
+            content: attr(data-label);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .dash-table tbody td.td-aksi-order {
+            display: block;
+            padding-top: 0.7rem;
+            margin-top: 0.45rem;
+            border-top: 1px dashed var(--border-color) !important;
+        }
+
+        .dash-table tbody td.td-aksi-order::before {
+            display: none;
+        }
+
+        .btn-order-detail {
+            width: 100%;
+            height: 38px;
+        }
     }
 
     .empty-state-dash {
@@ -304,7 +554,7 @@
     </div>
 </div>
 
-{{-- ═══ STATS GRID (6 Cards: Inventaris & Laporan Penjualan) ═══ --}}
+{{-- ═══ STATS GRID (4 Cards: Inventaris & Laporan Penjualan) ═══ --}}
 <div class="dashboard-stats-grid">
     {{-- 1. Total Sapi --}}
     <div class="dash-stat-card">
@@ -321,35 +571,7 @@
         </div>
     </div>
 
-    {{-- 2. Terverifikasi Sehat --}}
-    <div class="dash-stat-card">
-        <div class="dash-stat-header">
-            <span class="dash-stat-title">Terverifikasi Sehat</span>
-            <div class="dash-stat-icon" style="background: rgba(59, 130, 246, 0.12); color: #3b82f6;">
-                <i class="bi bi-patch-check-fill"></i>
-            </div>
-        </div>
-        <div class="dash-stat-val">{{ $sapiSehat }}</div>
-        <div class="dash-stat-sub" style="color: #3b82f6; font-weight: 600;">
-            <i class="bi bi-shield-check"></i> Lolos Uji Mantri
-        </div>
-    </div>
-
-    {{-- 3. Belum Diperiksa Mantri --}}
-    <div class="dash-stat-card">
-        <div class="dash-stat-header">
-            <span class="dash-stat-title">Belum Diperiksa</span>
-            <div class="dash-stat-icon" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b;">
-                <i class="bi bi-hourglass-split"></i>
-            </div>
-        </div>
-        <div class="dash-stat-val">{{ $sapiBelumDiperiksa }}</div>
-        <div class="dash-stat-sub" style="color: #f59e0b; font-weight: 600;">
-            <i class="bi bi-clock"></i> Menunggu Pemeriksaan
-        </div>
-    </div>
-
-    {{-- 4. Total Transaksi Selesai --}}
+    {{-- 2. Total Transaksi Selesai --}}
     <div class="dash-stat-card">
         <div class="dash-stat-header">
             <span class="dash-stat-title">Total Penjualan</span>
@@ -387,7 +609,7 @@
                 <i class="bi bi-tag-fill"></i>
             </div>
         </div>
-        <div class="dash-stat-val" style="font-size: 1.35rem;">
+        <div class="dash-stat-val" style="font-size: 1.35rem; color: var(--text-heading, #f8fafc);">
             Rp {{ number_format($rataRataHarga, 0, ',', '.') }}
         </div>
         <div class="dash-stat-sub">
@@ -457,9 +679,9 @@
 
 {{-- ═══ SECTION PESANAN & AKTIVITAS TERBARU ═══ --}}
 <div class="recent-orders-card">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
+    <div class="recent-orders-header">
         <div>
-            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-heading); margin: 0; display: flex; align-items: center; gap: 8px;">
+            <h3 style="font-size: 1.02rem; font-weight: 800; color: var(--text-heading); margin: 0; display: flex; align-items: center; gap: 8px;">
                 <i class="bi bi-clock-history" style="color: #3b82f6;"></i> Aktivitas & Pesanan Terbaru
             </h3>
             <p style="color: var(--text-secondary); font-size: 0.8rem; margin: 2px 0 0 0;">
@@ -472,87 +694,65 @@
     </div>
 
     @if($pesananTerbaru->count() > 0)
+        @php $recentOrdersPayload = []; @endphp
         <div class="table-responsive">
             <table class="dash-table">
                 <thead>
                     <tr>
-                        <th>Kode & Tanggal</th>
+                        <th>Kode Transaksi</th>
                         <th>Pembeli</th>
-                        <th>Sapi Dipesan</th>
-                        <th>Tipe</th>
                         <th>Total Harga</th>
-                        <th>Status</th>
-                        <th style="text-align: right;">Aksi</th>
+                        <th style="text-align: center;">Status</th>
+                        <th style="text-align: center; width: 120px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($pesananTerbaru as $trx)
+                        @php
+                            $meta = $trx->status_meta;
+                            $sapiFoto = $trx->sapi && is_array($trx->sapi->foto) && count($trx->sapi->foto) > 0 ? $trx->sapi->foto[0] : null;
+                            $recentOrdersPayload[$trx->id] = [
+                                'id' => $trx->id,
+                                'kode' => $trx->kode_transaksi,
+                                'tanggal' => $trx->created_at->format('d M Y, H:i'),
+                                'pembeli_name' => $trx->pembeli->name ?? 'Pembeli',
+                                'pembeli_telp' => $trx->pembeli->no_telepon ?? '-',
+                                'sapi_jenis' => $trx->sapi->jenis ?? 'Sapi Ternak',
+                                'sapi_bobot' => ($trx->sapi->bobot ?? '-') . ' kg',
+                                'sapi_foto' => $sapiFoto ? asset('storage/' . $sapiFoto) : '',
+                                'tipe' => $trx->is_preorder ? 'Pre-Order' : 'Reguler',
+                                'is_preorder' => (bool) $trx->is_preorder,
+                                'total_harga' => $trx->total_harga_formatted,
+                                'dp' => $trx->is_preorder ? $trx->dp_formatted : '',
+                                'sisa' => $trx->is_preorder ? ('Rp ' . number_format($trx->sisa_pembayaran ?? 0, 0, ',', '.')) : '',
+                                'pengantaran' => $trx->is_pengantaran ? ('Diantar ke ' . ($trx->detail_lokasi ?: 'alamat pembeli')) : 'Ambil di Kandang',
+                                'status_label' => $meta['label'],
+                                'catatan' => $trx->catatan_status ?? '',
+                                'kelola_url' => route('peternak.pesanan', ['tab' => $trx->status]),
+                            ];
+                        @endphp
                         <tr>
-                            <td>
-                                <strong style="color: var(--text-heading); font-family: monospace;">{{ $trx->kode_transaksi }}</strong>
-                                <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px;">
-                                    {{ $trx->created_at->format('d M Y, H:i') }}
-                                </div>
+                            <td data-label="Kode Transaksi">
+                                <strong style="color: var(--text-heading); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem;">{{ $trx->kode_transaksi }}</strong>
                             </td>
-                            <td>
-                                <div style="font-weight: 700; color: var(--text-heading);">
+                            <td data-label="Pembeli">
+                                <span style="font-weight: 700; color: var(--text-heading);">
                                     {{ $trx->pembeli->name ?? 'Pembeli' }}
-                                </div>
-                                <div style="font-size: 0.74rem; color: var(--text-secondary);">
-                                    {{ $trx->pembeli->no_telepon ?? '-' }}
-                                </div>
+                                </span>
                             </td>
-                            <td>
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    @php
-                                        $sapiFoto = $trx->sapi && is_array($trx->sapi->foto) && count($trx->sapi->foto) > 0 ? $trx->sapi->foto[0] : null;
-                                    @endphp
-                                    @if($sapiFoto)
-                                        <img src="{{ asset('storage/' . $sapiFoto) }}" alt="Sapi" style="width: 38px; height: 38px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-color);">
-                                    @else
-                                        <div style="width: 38px; height: 38px; border-radius: 8px; background: var(--bg-muted); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 1.1rem;">
-                                            <i class="bi bi-image"></i>
-                                        </div>
-                                    @endif
-                                    <div>
-                                        <strong style="color: var(--text-heading); font-size: 0.85rem;">{{ $trx->sapi->jenis ?? 'Sapi Ternak' }}</strong>
-                                        <div style="font-size: 0.72rem; color: var(--text-secondary);">
-                                            Bobot: {{ $trx->sapi->bobot ?? '-' }} kg
-                                        </div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>
-                                @if($trx->is_preorder)
-                                    <span style="background: rgba(139, 92, 246, 0.12); color: #8b5cf6; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(139, 92, 246, 0.25);">
-                                        Pre-Order
-                                    </span>
-                                @else
-                                    <span style="background: rgba(59, 130, 246, 0.12); color: #3b82f6; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(59, 130, 246, 0.25);">
-                                        Reguler
-                                    </span>
-                                @endif
-                            </td>
-                            <td>
+                            <td data-label="Total Harga">
                                 <strong style="color: var(--green-brand);">{{ $trx->total_harga_formatted }}</strong>
-                                @if($trx->is_preorder)
-                                    <div style="font-size: 0.7rem; color: var(--text-secondary);">
-                                        DP: {{ $trx->dp_formatted }}
-                                    </div>
-                                @endif
                             </td>
-                            <td>
-                                @php
-                                    $meta = $trx->status_meta;
-                                @endphp
+                            <td data-label="Status" style="text-align: center;">
                                 <span class="badge-status-chip" style="background: {{ $meta['bg'] }}; color: {{ $meta['color'] }}; border: 1px solid {{ $meta['border'] }};">
                                     <i class="bi {{ $meta['icon'] }}"></i> {{ $meta['label'] }}
                                 </span>
                             </td>
-                            <td style="text-align: right;">
-                                <a href="{{ route('peternak.pesanan', ['tab' => $trx->status]) }}" class="btn-dash-outline" style="padding: 0.35rem 0.75rem; font-size: 0.76rem;">
-                                    Kelola <i class="bi bi-chevron-right"></i>
-                                </a>
+                            <td class="td-aksi-order" data-label="Aksi" style="text-align: center;">
+                                <button type="button" class="btn-order-detail" onclick="openRecentOrderDetail({{ $trx->id }})">
+                                    <span>Detail</span>
+                                    <i class="bi bi-chevron-right"></i>
+                                </button>
                             </td>
                         </tr>
                     @endforeach
@@ -569,181 +769,328 @@
         </div>
     @endif
 </div>
+
+{{-- Modal Detail Pesanan Terbaru --}}
+<div class="modal-peternak-order" id="modalRecentOrderDetail" onclick="closeRecentOrderDetail(event)">
+    <div class="modal-peternak-card" onclick="event.stopPropagation()">
+        <div class="modal-p-head">
+            <h4>
+                <i class="bi bi-receipt-cutoff" style="color: var(--green-brand);"></i>
+                <span id="detOrderKode">Detail Pesanan</span>
+            </h4>
+            <button type="button" class="modal-p-close" onclick="closeRecentOrderDetail()">&times;</button>
+        </div>
+        <div class="modal-p-body">
+            <div class="order-sapi-preview">
+                <div id="detOrderFotoBox" style="width: 56px; height: 56px; border-radius: 10px; background: var(--bg-surface); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; color: var(--text-muted); flex-shrink: 0; overflow: hidden;">
+                    <i class="bi bi-image" style="font-size: 1.4rem;"></i>
+                </div>
+                <div>
+                    <div id="detOrderSapiJenis" style="font-weight: 800; color: var(--text-heading); font-size: 0.96rem;">-</div>
+                    <div id="detOrderSapiMeta" style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">-</div>
+                </div>
+            </div>
+
+            <div class="order-detail-group">
+                <div class="order-detail-row"><span>Tanggal Pesanan</span><strong id="detOrderTanggal">-</strong></div>
+                <div class="order-detail-row"><span>Pembeli</span><strong id="detOrderPembeli">-</strong></div>
+                <div class="order-detail-row"><span>No. Telepon</span><strong id="detOrderTelp">-</strong></div>
+                <div class="order-detail-row"><span>Pengantaran</span><strong id="detOrderPengantaran">-</strong></div>
+            </div>
+
+            <div class="order-detail-group">
+                <div class="order-detail-row"><span>Total Harga</span><strong id="detOrderTotal" style="color: var(--green-brand);">-</strong></div>
+                <div class="order-detail-row" id="detOrderDpRow" style="display: none;"><span>Uang Muka (DP)</span><strong id="detOrderDp">-</strong></div>
+                <div class="order-detail-row" id="detOrderSisaRow" style="display: none;"><span>Sisa Pembayaran</span><strong id="detOrderSisa">-</strong></div>
+                <div class="order-detail-row"><span>Status</span><strong id="detOrderStatus">-</strong></div>
+                <div class="order-detail-row" id="detOrderCatatanRow" style="display: none;"><span>Catatan</span><strong id="detOrderCatatan" style="font-weight: 500;">-</strong></div>
+            </div>
+        </div>
+        <div class="modal-p-foot">
+            <button type="button" onclick="closeRecentOrderDetail()" class="btn-dash-outline" style="padding: 0.5rem 1rem; font-size: 0.82rem;">Tutup</button>
+            <a id="detOrderKelolaLink" href="{{ route('peternak.pesanan') }}" class="btn-dash-primary" style="padding: 0.5rem 1.1rem; font-size: 0.82rem;">
+                Kelola Pesanan <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
 {{-- Chart.js via CDN --}}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+    const peternakRecentOrders = @json($recentOrdersPayload ?? []);
+
+    function openRecentOrderDetail(id) {
+        const trx = peternakRecentOrders[id];
+        if (!trx) return;
+
+        document.getElementById('detOrderKode').textContent = trx.kode;
+        document.getElementById('detOrderSapiJenis').textContent = trx.sapi_jenis;
+        document.getElementById('detOrderSapiMeta').textContent = 'Bobot: ' + trx.sapi_bobot + ' • ' + trx.tipe;
+
+        const fotoBox = document.getElementById('detOrderFotoBox');
+        if (trx.sapi_foto) {
+            fotoBox.innerHTML = '<img src="' + trx.sapi_foto + '" alt="Sapi" style="width:100%;height:100%;object-fit:cover;border:none;border-radius:0;">';
+        } else {
+            fotoBox.innerHTML = '<i class="bi bi-image" style="font-size: 1.4rem;"></i>';
+        }
+
+        document.getElementById('detOrderTanggal').textContent = trx.tanggal;
+        document.getElementById('detOrderPembeli').textContent = trx.pembeli_name;
+        document.getElementById('detOrderTelp').textContent = trx.pembeli_telp;
+        document.getElementById('detOrderPengantaran').textContent = trx.pengantaran;
+        document.getElementById('detOrderTotal').textContent = trx.total_harga;
+        document.getElementById('detOrderStatus').textContent = trx.status_label;
+        document.getElementById('detOrderKelolaLink').href = trx.kelola_url;
+
+        const dpRow = document.getElementById('detOrderDpRow');
+        const sisaRow = document.getElementById('detOrderSisaRow');
+        if (trx.is_preorder) {
+            dpRow.style.display = 'flex';
+            sisaRow.style.display = 'flex';
+            document.getElementById('detOrderDp').textContent = trx.dp;
+            document.getElementById('detOrderSisa').textContent = trx.sisa;
+        } else {
+            dpRow.style.display = 'none';
+            sisaRow.style.display = 'none';
+        }
+
+        const catatanRow = document.getElementById('detOrderCatatanRow');
+        if (trx.catatan) {
+            catatanRow.style.display = 'flex';
+            document.getElementById('detOrderCatatan').textContent = trx.catatan;
+        } else {
+            catatanRow.style.display = 'none';
+        }
+
+        document.getElementById('modalRecentOrderDetail').classList.add('open');
+    }
+
+    function closeRecentOrderDetail(e) {
+        if (!e || e.target.id === 'modalRecentOrderDetail') {
+            document.getElementById('modalRecentOrderDetail').classList.remove('open');
+        }
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeRecentOrderDetail();
+        }
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        const textColor = isDark ? '#cbd5e1' : '#475569';
-        const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
+        let monthlyChartInstance = null;
+        let breedChartInstance = null;
 
-        // 1. Grafik Tren Penjualan & Pendapatan Bulanan
-        const monthlyCtx = document.getElementById('monthlySalesChart');
-        if (monthlyCtx) {
-            const labels = @json($bulanLabels ?? []);
-            const salesData = @json($penjualanBulanan ?? []);
-            const revenueData = @json($pendapatanBulanan ?? []);
+        function renderCharts() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#e2e8f0' : '#475569';
+            const headingColor = isDark ? '#f8fafc' : '#0f172a';
+            const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
+            const revenueColor = isDark ? '#60a5fa' : '#2563eb';
+            const revenueLight = isDark ? '#93c5fd' : '#1d4ed8';
+            const revenueBg = isDark ? 'rgba(96, 165, 250, 0.2)' : 'rgba(37, 99, 235, 0.12)';
+            const salesColor = isDark ? '#34d399' : '#10b981';
+            const salesBg = isDark ? 'rgba(52, 211, 153, 0.75)' : 'rgba(16, 185, 129, 0.75)';
 
-            new Chart(monthlyCtx, {
-                data: {
-                    labels: labels,
-                    datasets: [
-                        {
-                            type: 'bar',
-                            label: 'Jumlah Terjual (Ekor)',
-                            data: salesData,
-                            backgroundColor: 'rgba(16, 185, 129, 0.75)',
-                            borderColor: '#10b981',
-                            borderWidth: 1.5,
-                            borderRadius: 6,
-                            yAxisID: 'yCount',
-                            order: 2
-                        },
-                        {
-                            type: 'line',
-                            label: 'Pendapatan (Juta Rp)',
-                            data: revenueData,
-                            borderColor: '#3b82f6',
-                            backgroundColor: 'rgba(59, 130, 246, 0.15)',
-                            borderWidth: 2.5,
-                            fill: true,
-                            tension: 0.35,
-                            pointBackgroundColor: '#3b82f6',
-                            pointRadius: 4,
-                            pointHoverRadius: 6,
-                            yAxisID: 'yRevenue',
-                            order: 1
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: {
-                        mode: 'index',
-                        intersect: false
+            // 1. Grafik Tren Penjualan & Pendapatan Bulanan
+            const monthlyCtx = document.getElementById('monthlySalesChart');
+            if (monthlyCtx) {
+                if (monthlyChartInstance) {
+                    monthlyChartInstance.destroy();
+                }
+
+                const labels = @json($bulanLabels ?? []);
+                const salesData = @json($penjualanBulanan ?? []);
+                const revenueData = @json($pendapatanBulanan ?? []);
+
+                monthlyChartInstance = new Chart(monthlyCtx, {
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                type: 'bar',
+                                label: 'Jumlah Terjual (Ekor)',
+                                data: salesData,
+                                backgroundColor: salesBg,
+                                borderColor: salesColor,
+                                borderWidth: 1.5,
+                                borderRadius: 6,
+                                yAxisID: 'yCount',
+                                order: 2
+                            },
+                            {
+                                type: 'line',
+                                label: 'Pendapatan (Juta Rp)',
+                                data: revenueData,
+                                borderColor: revenueColor,
+                                backgroundColor: revenueBg,
+                                borderWidth: 2.5,
+                                fill: true,
+                                tension: 0.35,
+                                pointBackgroundColor: revenueColor,
+                                pointBorderColor: isDark ? '#0f172a' : '#ffffff',
+                                pointBorderWidth: 2,
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+                                yAxisID: 'yRevenue',
+                                order: 1
+                            }
+                        ]
                     },
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                            labels: {
-                                color: textColor,
-                                font: { family: 'Inter', size: 12, weight: 600 },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: headingColor,
+                                    font: { family: 'Inter', size: 12, weight: 600 },
+                                    usePointStyle: true,
+                                    boxWidth: 8
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: isDark ? '#1e293b' : '#ffffff',
+                                titleColor: isDark ? '#f8fafc' : '#0f172a',
+                                bodyColor: isDark ? '#f1f5f9' : '#334155',
+                                borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.1)',
+                                borderWidth: 1,
+                                padding: 10,
+                                boxPadding: 4,
                                 usePointStyle: true,
-                                boxWidth: 8
-                            }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    if (context.dataset.yAxisID === 'yRevenue') {
-                                        return context.dataset.label + ': Rp ' + (context.raw * 1000000).toLocaleString('id-ID');
+                                callbacks: {
+                                    label: function(context) {
+                                        if (context.dataset.yAxisID === 'yRevenue') {
+                                            return ' ' + context.dataset.label + ': Rp ' + (context.raw * 1000000).toLocaleString('id-ID');
+                                        }
+                                        return ' ' + context.dataset.label + ': ' + context.raw + ' Ekor';
                                     }
-                                    return context.dataset.label + ': ' + context.raw + ' Ekor';
                                 }
                             }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            grid: { color: gridColor },
-                            ticks: { color: textColor, font: { family: 'Inter', size: 11 } }
                         },
-                        yCount: {
-                            type: 'linear',
-                            position: 'left',
-                            beginAtZero: true,
-                            ticks: {
-                                color: textColor,
-                                stepSize: 1,
-                                font: { family: 'Inter', size: 11 }
+                        scales: {
+                            x: {
+                                grid: { color: gridColor },
+                                ticks: { color: textColor, font: { family: 'Inter', size: 11, weight: 500 } }
                             },
-                            grid: { color: gridColor },
-                            title: {
-                                display: true,
-                                text: 'Ekor',
-                                color: textColor,
-                                font: { family: 'Inter', size: 11, weight: 600 }
-                            }
-                        },
-                        yRevenue: {
-                            type: 'linear',
-                            position: 'right',
-                            beginAtZero: true,
-                            grid: { drawOnChartArea: false },
-                            ticks: {
-                                color: textColor,
-                                font: { family: 'Inter', size: 11 },
-                                callback: function(val) {
-                                    return val + ' jt';
+                            yCount: {
+                                type: 'linear',
+                                position: 'left',
+                                beginAtZero: true,
+                                ticks: {
+                                    color: salesColor,
+                                    stepSize: 1,
+                                    font: { family: 'Inter', size: 11, weight: 600 }
+                                },
+                                grid: { color: gridColor },
+                                title: {
+                                    display: true,
+                                    text: 'Ekor Terjual',
+                                    color: salesColor,
+                                    font: { family: 'Inter', size: 11, weight: 700 }
                                 }
                             },
-                            title: {
-                                display: true,
-                                text: 'Juta Rp',
-                                color: textColor,
-                                font: { family: 'Inter', size: 11, weight: 600 }
+                            yRevenue: {
+                                type: 'linear',
+                                position: 'right',
+                                beginAtZero: true,
+                                grid: { drawOnChartArea: false },
+                                ticks: {
+                                    color: revenueLight,
+                                    font: { family: 'Inter', size: 11, weight: 600 },
+                                    callback: function(val) {
+                                        return val + ' jt';
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Pendapatan (Juta Rp)',
+                                    color: revenueLight,
+                                    font: { family: 'Inter', size: 11, weight: 700 }
+                                }
                             }
                         }
                     }
+                });
+            }
+
+            // 2. Grafik Distribusi Jenis Sapi (Doughnut Chart)
+            const breedCtx = document.getElementById('breedSalesChart');
+            if (breedCtx) {
+                if (breedChartInstance) {
+                    breedChartInstance.destroy();
                 }
-            });
-        }
 
-        // 2. Grafik Distribusi Jenis Sapi (Doughnut Chart)
-        const breedCtx = document.getElementById('breedSalesChart');
-        if (breedCtx) {
-            const breedLabels = @json($jenisLabels ?? []);
-            const breedCounts = @json($jenisCounts ?? []);
+                const breedLabels = @json($jenisLabels ?? []);
+                const breedCounts = @json($jenisCounts ?? []);
 
-            const palette = [
-                '#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', 
-                '#ec4899', '#06b6d4', '#14b8a6', '#f97316'
-            ];
+                const palette = [
+                    '#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', 
+                    '#ec4899', '#06b6d4', '#14b8a6', '#f97316'
+                ];
 
-            new Chart(breedCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: breedLabels,
-                    datasets: [{
-                        data: breedCounts,
-                        backgroundColor: palette.slice(0, breedLabels.length),
-                        borderColor: isDark ? '#1e293b' : '#ffffff',
-                        borderWidth: 2,
-                        hoverOffset: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                color: textColor,
-                                font: { family: 'Inter', size: 11, weight: 500 },
-                                usePointStyle: true,
-                                padding: 12
-                            }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                    const value = context.raw || 0;
-                                    const pct = total > 0 ? Math.round((value / total) * 100) : 0;
-                                    return ' ' + context.label + ': ' + value + ' ekor (' + pct + '%)';
+                breedChartInstance = new Chart(breedCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: breedLabels,
+                        datasets: [{
+                            data: breedCounts,
+                            backgroundColor: palette.slice(0, breedLabels.length),
+                            borderColor: isDark ? '#1e293b' : '#ffffff',
+                            borderWidth: 2,
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: textColor,
+                                    font: { family: 'Inter', size: 11, weight: 500 },
+                                    usePointStyle: true,
+                                    padding: 12
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: isDark ? '#1e293b' : '#ffffff',
+                                titleColor: isDark ? '#f8fafc' : '#0f172a',
+                                bodyColor: isDark ? '#f1f5f9' : '#334155',
+                                borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.1)',
+                                borderWidth: 1,
+                                padding: 10,
+                                callbacks: {
+                                    label: function(context) {
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const value = context.raw || 0;
+                                        const pct = total > 0 ? Math.round((value / total) * 100) : 0;
+                                        return ' ' + context.label + ': ' + value + ' ekor (' + pct + '%)';
+                                    }
                                 }
                             }
-                        }
-                    },
-                    cutout: '62%'
-                }
-            });
+                        },
+                        cutout: '62%'
+                    }
+                });
+            }
         }
+
+        renderCharts();
+
+        // Listen for live theme switches
+        window.addEventListener('sipeterThemeChanged', function () {
+            renderCharts();
+        });
     });
 </script>
 @endsection

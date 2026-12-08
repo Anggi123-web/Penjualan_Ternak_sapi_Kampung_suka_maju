@@ -3,8 +3,54 @@
 @section('title', 'Pelunasan Pre-Order — ' . $transaksi->kode_transaksi)
 
 @section('content')
-<div class="pelunasan-page" style="padding-top: 140px; padding-bottom: 80px; min-height: calc(100vh - 110px); background: #fafafa;">
-    <div style="max-width: 720px; margin: 0 auto; padding: 0 20px;">
+<style>
+    .pelunasan-page {
+        padding-top: 140px;
+        padding-bottom: 80px;
+        min-height: calc(100vh - 110px);
+        background: var(--bg-page, #fafafa);
+    }
+    .pelunasan-card {
+        background: var(--bg-card);
+        border-radius: 20px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 10px 30px -5px rgba(0,0,0,0.05);
+        overflow: hidden;
+        padding: 2.25rem;
+        color: var(--text-primary);
+    }
+    .pelunasan-summary-box > div,
+    .pelunasan-rekening-row {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .pelunasan-actions-row {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    @media (max-width: 640px) {
+        .pelunasan-page {
+            padding-top: 92px;
+            padding-bottom: 48px;
+        }
+        .pelunasan-card {
+            padding: 1.25rem;
+            border-radius: 14px;
+        }
+        .pelunasan-actions-row {
+            flex-direction: column-reverse;
+            gap: 0.75rem;
+        }
+        .pelunasan-actions-row a,
+        .pelunasan-actions-row button {
+            flex: none !important;
+            width: 100%;
+        }
+    }
+</style>
+<div class="pelunasan-page">
+    <div style="max-width: 720px; margin: 0 auto; padding: 0 16px;">
 
         @if(session('success'))
             <div style="background: #d1fae5; border: 1px solid #34d399; color: #065f46; padding: 1rem 1.25rem; border-radius: 12px; margin-bottom: 1.5rem; font-weight: 600; display: flex; align-items: center; gap: 8px;">
@@ -29,7 +75,7 @@
             </div>
         @endif
 
-        <div style="background: var(--bg-card); border-radius: 20px; border: 1px solid var(--border-color); box-shadow: 0 10px 30px -5px rgba(0,0,0,0.05); overflow: hidden; padding: 2.25rem; color: var(--text-primary);">
+        <div class="pelunasan-card">
             
             {{-- Header --}}
             <div style="text-align: center; margin-bottom: 1.75rem;">
@@ -48,7 +94,7 @@
             </div>
 
             {{-- Ringkasan Keuangan Pre-Order --}}
-            <div style="background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.25rem 1.5rem; margin-bottom: 1.75rem;">
+            <div class="pelunasan-summary-box" style="background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.15rem 1.25rem; margin-bottom: 1.75rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
                     <span style="color: var(--text-secondary); font-size: 0.9rem;">Ternak Sapi:</span>
                     <strong style="color: var(--text-heading); font-size: 0.95rem;">Sapi {{ $transaksi->sapi->jenis }}</strong>
@@ -100,7 +146,7 @@
                         {{ $bankNama }}
                     </span>
                 </div>
-                <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div class="pelunasan-rekening-row" style="display: flex; justify-content: space-between; align-items: center;">
                     <div>
                         <div style="font-size: 1.35rem; font-weight: 800; font-family: monospace; letter-spacing: 1px; color: #f8fafc;" id="textRekening">
                             {{ $bankRekening }}
@@ -141,7 +187,7 @@
                     </div>
                 </div>
 
-                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <div class="pelunasan-actions-row">
                     <a href="{{ route('pesanan.index') }}" style="flex: 1; height: 50px; display: inline-flex; align-items: center; justify-content: center; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; border-radius: 12px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.92rem; border: 1px solid var(--border-color);">
                         <i class="bi bi-arrow-left" style="margin-right: 6px;"></i> Kembali
                     </a>

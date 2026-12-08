@@ -11,6 +11,9 @@ class Transaksi extends Model
 {
     use HasFactory;
 
+    public const AUTO_CONFIRM_DAYS = 3;
+    public const AUTO_CONFIRM_NOTE = 'Pesanan otomatis dikonfirmasi selesai oleh sistem karena telah melewati batas waktu konfirmasi 3 hari.';
+
     protected $fillable = [
         'kode_transaksi',
         'user_id',
@@ -239,5 +242,118 @@ class Transaksi extends Model
             return true;
         }
         return $this->status_updated_at && $this->status_updated_at->gt($this->pembeli_read_at);
+    }
+
+    /**
+     * Otomatis konfirmasi selesai untuk pesanan berstatus 'dikirim' yang telah melewati batas 3 hari
+     */
+    public static function autoCompleteExpiredOrders(): int
+    {
+        $cutoff = now()->subDays(self::AUTO_CONFIRM_DAYS);
+
+        $expiredOrders = self::with('sapi')
+            ->where('status', 'dikirim')
+            ->where(function ($q) use ($cutoff) {
+                $q->where(function ($q2) use ($cutoff) {
+                    $q2->whereNotNull('status_updated_at')
+                       ->where('status_updated_at', '<=', $cutoff);
+                })->orWhere(function ($q2) use ($cutoff) {
+                    $q2->whereNull('status_updated_at')
+                       ->where('updated_at', '<=', $cutoff);
+                });
+            })
+            ->get();
+
+        $count = 0;
+        foreach ($expiredOrders as $transaksi) {
+            $transaksi->update([
+                'status' => 'selesai',
+                'status_updated_at' => now(),
+                'catatan_status' => self::AUTO_CONFIRM_NOTE,
+            ]);
+
+            $transaksi->sapi?->update(['status_penjualan' => 'terjual']);
+            $count++;
+        }
+
+        return $count;
+    }
+
+    public function getIsAutoCompletedAttribute(): bool
+    {
+        return $this->status === 'selesai'
+            && is_string($this->catatan_status)
+            && str_contains($this->catatan_status, 'otomatis dikonfirmasi selesai');
+    }
+
+    public function getAutoCompleteDeadlineAttribute(): ?\Carbon\Carbon
+    {
+        if ($this->status !== 'dikirim') {
+            return null;
+        }
+
+        $baseTime = $this->status_updated_at ?? $this->updated_at ?? $this->created_at;
+        return $baseTime ? $baseTime->copy()->addDays(self::AUTO_CONFIRM_DAYS) : null;
+    }
+
+    public function getUlasanDeadlineAttribute(): ?\Carbon\Carbon
+    {
+        if ($this->status !== 'selesai' || $this->is_auto_completed) {
+            return null;
+        }
+
+        $baseTime = $this->status_updated_at ?? $this->updated_at ?? $this->created_at;
+        return $baseTime ? $baseTime->copy()->addDays(self::AUTO_CONFIRM_DAYS) : null;
+    }
+
+    public function getBisaKonfirmasiSelesaiAttribute(): bool
+    {
+        if ($this->status !== 'dikirim') {
+            return false;
+        }
+
+        $deadline = $this->auto_complete_deadline;
+        return $deadline ? now()->lt($deadline) : true;
+    }
+
+    public function getBisaDiulasAttribute(): bool
+    {
+        if ($this->status !== 'selesai' || $this->is_auto_completed) {
+            return false;
+        }
+
+        $deadline = $this->ulasan_deadline;
+        return $deadline ? now()->lt($deadline) : false;
+    }
+
+    public function getSisaWaktuKonfirmasiAttribute(): ?string
+    {
+        return self::formatRemainingTime($this->auto_complete_deadline);
+    }
+
+    public function getSisaWaktuUlasanAttribute(): ?string
+    {
+        return self::formatRemainingTime($this->ulasan_deadline);
+    }
+
+    public static function formatRemainingTime(?\Carbon\Carbon $deadline): ?string
+    {
+        if (!$deadline || now()->gte($deadline)) {
+            return null;
+        }
+
+        $totalMinutes = (int) now()->diffInMinutes($deadline);
+        $days = intdiv($totalMinutes, 1440);
+        $hours = intdiv($totalMinutes % 1440, 60);
+        $minutes = $totalMinutes % 60;
+
+        if ($days > 0) {
+            return $hours > 0 ? "{$days} hari {$hours} jam" : "{$days} hari";
+        }
+        if ($hours > 0) {
+            return $minutes > 0 ? "{$hours} jam {$minutes} menit" : "{$hours} jam";
+        }
+
+        return max(1, $minutes) . ' menit';
     }
 }

@@ -49,11 +49,18 @@ Route::post('/pemesanan/{id}/ulasan', [PesananController::class, 'simpanUlasan']
 Route::get('/pemesanan/{id}/surat-pdf', [PesananController::class, 'downloadSuratPdf'])->name('pesanan.surat_pdf')->middleware('auth');
 
 // Auth routes
-Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::get('/login/{role?}', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.process');
 Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.process');
 Route::get('/register/peternak-menunggu-verifikasi', [AuthController::class, 'peternakPending'])->name('register.peternak_pending');
+
+// Halaman Khusus Registrasi Internal Petugas (Pengurus Kampung & Mantri Hewan)
+Route::get('/portal-khusus/registrasi-petugas', [AuthController::class, 'showPetugasRegisterForm'])->name('petugas.register');
+Route::post('/portal-khusus/registrasi-petugas', [AuthController::class, 'registerPetugas'])->name('petugas.register.process');
+Route::get('/internal/register-petugas', fn() => redirect()->route('petugas.register'));
+Route::get('/secret/register-petugas', fn() => redirect()->route('petugas.register'));
+
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Peternak routes
@@ -67,6 +74,8 @@ Route::middleware(['auth', 'role:peternak'])->prefix('peternak')->group(function
     // CRUD Sapi
     Route::get('/sapi/create', [PeternakController::class, 'createSapi'])->name('peternak.sapi.create');
     Route::post('/sapi', [PeternakController::class, 'storeSapi'])->name('peternak.sapi.store');
+    Route::post('/media/upload-video-chunk', [PeternakController::class, 'uploadVideoChunk'])->name('peternak.media.upload_video_chunk');
+    Route::delete('/media/delete-temp-video', [PeternakController::class, 'deleteTempVideo'])->name('peternak.media.delete_temp_video');
     Route::get('/sapi/{id}', [PeternakController::class, 'showSapi'])->name('peternak.sapi.show');
     Route::get('/sapi/{id}/edit', [PeternakController::class, 'editSapi'])->name('peternak.sapi.edit');
     Route::put('/sapi/{id}', [PeternakController::class, 'updateSapi'])->name('peternak.sapi.update');

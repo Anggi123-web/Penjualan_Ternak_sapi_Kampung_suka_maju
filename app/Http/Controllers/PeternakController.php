@@ -14,6 +14,8 @@ class PeternakController extends Controller
 {
     public function dashboard()
     {
+        Transaksi::autoCompleteExpiredOrders();
+
         $userId = Auth::id();
 
         // 1. Data Inventaris Ternak Sapi
@@ -140,9 +142,11 @@ class PeternakController extends Controller
             'longitude' => 'required|numeric|between:-180,180',
             'lokasi' => 'nullable|string|max:255',
             'foto' => 'nullable|array',
-            'foto.*' => 'image|mimes:jpg,jpeg,png,webp|max:10240',
+            'foto.*' => $this->photoValidationRules(),
             'video' => 'nullable|array',
-            'video.*' => 'mimes:mp4,mov,avi,webm|max:102400',
+            'video.*' => 'mimes:mp4,mov,avi,webm,m4v,3gp,mkv|max:512000',
+            'uploaded_videos' => 'nullable|array',
+            'uploaded_videos.*' => 'string|max:255',
         ], [
             'jenis.required' => 'Jenis sapi wajib diisi.',
             'umur.required' => 'Umur wajib diisi.',
@@ -160,10 +164,10 @@ class PeternakController extends Controller
             'latitude.numeric' => 'Format koordinat latitude tidak valid.',
             'longitude.required' => 'Lokasi pada peta wajib ditentukan.',
             'longitude.numeric' => 'Format koordinat longitude tidak valid.',
-            'foto.*.image' => 'File foto harus berupa gambar.',
-            'foto.*.max' => 'Ukuran foto maksimal 10MB.',
-            'video.*.mimes' => 'Format video harus mp4, mov, avi, atau webm.',
-            'video.*.max' => 'Ukuran video maksimal 100MB.',
+            'foto.*.file' => 'File foto tidak valid.',
+            'foto.*.max' => 'Ukuran foto maksimal 20MB.',
+            'video.*.mimes' => 'Format video harus mp4, mov, avi, webm, m4v, 3gp, atau mkv.',
+            'video.*.max' => 'Ukuran video maksimal 500MB.',
         ]);
 
         $data = [
@@ -179,25 +183,39 @@ class PeternakController extends Controller
             'latitude' => $request->latitude,
             'longitude' => $request->longitude,
             'lokasi' => $request->lokasi ?: Auth::user()->alamat,
+            'status_kesehatan' => 'belum_diperiksa',
+            'is_active' => false, // Wajib diperiksa & dinyatakan sehat oleh Mantri Hewan dulu sebelum tampil di katalog publik
             'foto' => [],
             'video' => [],
         ];
 
         if ($request->hasFile('foto')) {
             foreach ($request->file('foto') as $file) {
-                $data['foto'][] = $this->compressAndStoreImage($file, 'sapi/foto');
+                $storedFoto = $this->compressAndStoreImage($file, 'sapi/foto');
+                if ($storedFoto !== '') {
+                    $data['foto'][] = $storedFoto;
+                }
             }
         }
 
         if ($request->hasFile('video')) {
             foreach ($request->file('video') as $file) {
-                $data['video'][] = $file->store('sapi/video', 'public');
+                $stored = $file->store('sapi/video', 'public');
+                $data['video'][] = $this->compressVideoIfPossible($stored);
+            }
+        }
+
+        if ($request->filled('uploaded_videos')) {
+            foreach ($request->input('uploaded_videos', []) as $vPath) {
+                if ($this->isValidUploadedVideoPath($vPath)) {
+                    $data['video'][] = $vPath;
+                }
             }
         }
 
         Sapi::create($data);
 
-        return redirect()->route('peternak.penjualan')->with('success', 'Data sapi berhasil ditambahkan.');
+        return redirect()->route('peternak.penjualan')->with('success', 'Data sapi berhasil ditambahkan dan dikirim ke Mantri Hewan untuk pemeriksaan kesehatan. Sapi akan tampil di katalog publik setelah dinyatakan Sehat.');
     }
 
     public function showSapi($id)
@@ -229,9 +247,11 @@ class PeternakController extends Controller
             'longitude' => 'required|numeric|between:-180,180',
             'lokasi' => 'nullable|string|max:255',
             'foto' => 'nullable|array',
-            'foto.*' => 'image|mimes:jpg,jpeg,png,webp|max:10240',
+            'foto.*' => $this->photoValidationRules(),
             'video' => 'nullable|array',
-            'video.*' => 'mimes:mp4,mov,avi,webm|max:102400',
+            'video.*' => 'mimes:mp4,mov,avi,webm,m4v,3gp,mkv|max:512000',
+            'uploaded_videos' => 'nullable|array',
+            'uploaded_videos.*' => 'string|max:255',
         ], [
             'jenis.required' => 'Jenis sapi wajib diisi.',
             'umur.required' => 'Umur wajib diisi.',
@@ -249,10 +269,10 @@ class PeternakController extends Controller
             'latitude.numeric' => 'Format koordinat latitude tidak valid.',
             'longitude.required' => 'Lokasi pada peta wajib ditentukan.',
             'longitude.numeric' => 'Format koordinat longitude tidak valid.',
-            'foto.*.image' => 'File foto harus berupa gambar.',
-            'foto.*.max' => 'Ukuran foto maksimal 10MB.',
-            'video.*.mimes' => 'Format video harus mp4, mov, avi, atau webm.',
-            'video.*.max' => 'Ukuran video maksimal 100MB.',
+            'foto.*.file' => 'File foto tidak valid.',
+            'foto.*.max' => 'Ukuran foto maksimal 20MB.',
+            'video.*.mimes' => 'Format video harus mp4, mov, avi, webm, m4v, 3gp, atau mkv.',
+            'video.*.max' => 'Ukuran video maksimal 500MB.',
         ]);
 
         $sapi->jenis = $request->jenis;
@@ -288,14 +308,26 @@ class PeternakController extends Controller
         // Add new photos
         if ($request->hasFile('foto')) {
             foreach ($request->file('foto') as $file) {
-                $existingFotos[] = $this->compressAndStoreImage($file, 'sapi/foto');
+                $storedFoto = $this->compressAndStoreImage($file, 'sapi/foto');
+                if ($storedFoto !== '') {
+                    $existingFotos[] = $storedFoto;
+                }
             }
         }
 
         // Add new videos
         if ($request->hasFile('video')) {
             foreach ($request->file('video') as $file) {
-                $existingVideos[] = $file->store('sapi/video', 'public');
+                $stored = $file->store('sapi/video', 'public');
+                $existingVideos[] = $this->compressVideoIfPossible($stored);
+            }
+        }
+
+        if ($request->filled('uploaded_videos')) {
+            foreach ($request->input('uploaded_videos', []) as $vPath) {
+                if ($this->isValidUploadedVideoPath($vPath) && !in_array($vPath, $existingVideos, true)) {
+                    $existingVideos[] = $vPath;
+                }
             }
         }
 
@@ -413,37 +445,149 @@ class PeternakController extends Controller
     }
 
     /**
-     * Compress image using PHP GD and save it to storage
+     * Aturan validasi foto: mendukung JPG, JPEG, PNG, WebP, serta HEIC/HEIF (kamera iPhone/HP modern)
+     */
+    private function photoValidationRules(): array
+    {
+        return [
+            'file',
+            'max:20480',
+            function ($attribute, $value, $fail) {
+                $allowedExt = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'];
+                $allowedMimes = [
+                    'image/jpeg',
+                    'image/jpg',
+                    'image/png',
+                    'image/webp',
+                    'image/heic',
+                    'image/heif',
+                    'image/heic-sequence',
+                    'image/heif-sequence',
+                ];
+
+                $ext = strtolower($value->getClientOriginalExtension());
+                $mime = strtolower((string) $value->getMimeType());
+
+                $isAllowedExt = in_array($ext, $allowedExt, true);
+                $isAllowedMime = in_array($mime, $allowedMimes, true)
+                    || (in_array($ext, ['heic', 'heif'], true) && in_array($mime, ['application/octet-stream', ''], true));
+
+                if (!$isAllowedExt || !$isAllowedMime) {
+                    $fail('Format foto harus JPG, JPEG, PNG, WebP, atau HEIC/HEIF.');
+                }
+            },
+        ];
+    }
+
+    /**
+     * Konversi berkas HEIC/HEIF ke JPEG sementara di server (macOS sips / ImageMagick / heif-convert)
+     */
+    private function convertHeicToTempJpeg(string $sourcePath): ?string
+    {
+        $tmpJpeg = sys_get_temp_dir() . '/heic_' . uniqid() . '.jpg';
+
+        if (@is_executable('/usr/bin/sips')) {
+            $cmd = sprintf('/usr/bin/sips -s format jpeg -s formatOptions 85 %s --out %s 2>&1', escapeshellarg($sourcePath), escapeshellarg($tmpJpeg));
+            @exec($cmd, $out, $code);
+            if ($code === 0 && file_exists($tmpJpeg) && filesize($tmpJpeg) > 0) {
+                return $tmpJpeg;
+            }
+        }
+
+        foreach (['/opt/homebrew/bin/magick', '/usr/local/bin/magick', '/usr/bin/magick', '/usr/bin/convert'] as $bin) {
+            if (@is_executable($bin)) {
+                $cmd = sprintf('%s %s -quality 85 %s 2>&1', escapeshellarg($bin), escapeshellarg($sourcePath), escapeshellarg($tmpJpeg));
+                @exec($cmd, $out, $code);
+                if ($code === 0 && file_exists($tmpJpeg) && filesize($tmpJpeg) > 0) {
+                    return $tmpJpeg;
+                }
+            }
+        }
+
+        foreach (['/opt/homebrew/bin/heif-convert', '/usr/local/bin/heif-convert', '/usr/bin/heif-convert'] as $bin) {
+            if (@is_executable($bin)) {
+                $cmd = sprintf('%s -q 85 %s %s 2>&1', escapeshellarg($bin), escapeshellarg($sourcePath), escapeshellarg($tmpJpeg));
+                @exec($cmd, $out, $code);
+                if ($code === 0 && file_exists($tmpJpeg) && filesize($tmpJpeg) > 0) {
+                    return $tmpJpeg;
+                }
+            }
+        }
+
+        @unlink($tmpJpeg);
+        return null;
+    }
+
+    /**
+     * Compress image (JPG, PNG, WebP, HEIC/HEIF) using PHP GD and save it to storage
      */
     private function compressAndStoreImage($file, $path): string
     {
+        if (!$file || !$file->isValid()) {
+            return '';
+        }
+
+        // Tingkatkan sementara batas memori untuk memproses foto resolusi tinggi
+        @ini_set('memory_limit', '256M');
+
         $tempPath = $file->getRealPath();
-        
+        $origExt = strtolower($file->getClientOriginalExtension());
+        $origMime = strtolower((string) $file->getMimeType());
+        $convertedTempFile = null;
+
+        // Jika berkas masih berbentuk HEIC/HEIF, konversi ke JPEG agar dapat tampil di semua browser
+        if (in_array($origExt, ['heic', 'heif'], true) || str_contains($origMime, 'heic') || str_contains($origMime, 'heif')) {
+            $convertedTempFile = $this->convertHeicToTempJpeg($tempPath);
+            if ($convertedTempFile) {
+                $tempPath = $convertedTempFile;
+            }
+        }
+
+        if (!$tempPath || !extension_loaded('gd')) {
+            $stored = $file->store($path, 'public');
+            if ($convertedTempFile) @unlink($convertedTempFile);
+            return $stored;
+        }
+
         // Get image info
-        $info = getimagesize($tempPath);
+        $info = @getimagesize($tempPath);
         if (!$info) {
+            if ($convertedTempFile) @unlink($convertedTempFile);
             return $file->store($path, 'public');
         }
-        
-        $mime = $info['mime'];
-        
-        // Create image resource based on mime type
+
+        $mime = $info['mime'] ?? '';
+
+        // Create image resource based on mime type safely
+        $image = null;
         switch ($mime) {
             case 'image/jpeg':
             case 'image/jpg':
-                $image = imagecreatefromjpeg($tempPath);
+                if (function_exists('imagecreatefromjpeg')) {
+                    $image = @imagecreatefromjpeg($tempPath);
+                }
                 break;
             case 'image/png':
-                $image = imagecreatefrompng($tempPath);
+                if (function_exists('imagecreatefrompng')) {
+                    $image = @imagecreatefrompng($tempPath);
+                    if ($image) {
+                        imagealphablending($image, false);
+                        imagesavealpha($image, true);
+                    }
+                }
                 break;
             case 'image/webp':
-                $image = imagecreatefromwebp($tempPath);
+                if (function_exists('imagecreatefromwebp')) {
+                    $image = @imagecreatefromwebp($tempPath);
+                }
                 break;
             default:
+                if ($convertedTempFile) @unlink($convertedTempFile);
                 return $file->store($path, 'public');
         }
-        
+
         if (!$image) {
+            if ($convertedTempFile) @unlink($convertedTempFile);
             return $file->store($path, 'public');
         }
         
@@ -467,7 +611,7 @@ class PeternakController extends Controller
 
             $resizedImage = imagecreatetruecolor($newWidth, $newHeight);
             
-            if ($mime == 'image/png' || $mime == 'image/webp') {
+            if ($mime === 'image/png' || $mime === 'image/webp') {
                 imagealphablending($resizedImage, false);
                 imagesavealpha($resizedImage, true);
                 $transparent = imagecolorallocatealpha($resizedImage, 255, 255, 255, 127);
@@ -478,27 +622,236 @@ class PeternakController extends Controller
             imagedestroy($image);
             $image = $resizedImage;
         }
-        
-        // Generate unique name
-        $filename = uniqid() . '.jpg';
+
         $targetDir = storage_path('app/public/' . $path);
         if (!file_exists($targetDir)) {
             mkdir($targetDir, 0755, true);
         }
-        
-        $targetPath = $targetDir . '/' . $filename;
-        
-        // Save as JPEG with 70% quality
-        imagejpeg($image, $targetPath, 70);
+
+        // Pertahankan format PNG jika berkas asli PNG, WebP jika WebP, lainnya JPEG
+        if ($mime === 'image/png') {
+            $filename = uniqid() . '.png';
+            $targetPath = $targetDir . '/' . $filename;
+            imagesavealpha($image, true);
+            imagepng($image, $targetPath, 7);
+        } elseif ($mime === 'image/webp' && function_exists('imagewebp')) {
+            $filename = uniqid() . '.webp';
+            $targetPath = $targetDir . '/' . $filename;
+            imagewebp($image, $targetPath, 75);
+        } else {
+            $filename = uniqid() . '.jpg';
+            $targetPath = $targetDir . '/' . $filename;
+            imagejpeg($image, $targetPath, 75);
+        }
+
         imagedestroy($image);
+        if ($convertedTempFile) {
+            @unlink($convertedTempFile);
+        }
         
         return $path . '/' . $filename;
+    }
+
+    /**
+     * Unggah video secara bertahap (chunk 1MB) agar video besar dari HP (hingga 500MB)
+     * tetap bisa diunggah mulus tanpa terkendala batas upload_max_filesize PHP.
+     */
+    public function uploadVideoChunk(Request $request)
+    {
+        $request->validate([
+            'upload_id' => 'required|string|max:80',
+            'chunk_index' => 'required|integer|min:0',
+            'total_chunks' => 'required|integer|min:1|max:550',
+            'filename' => 'required|string|max:255',
+            'chunk' => 'required|file|max:2048',
+        ]);
+
+        $allowedExt = ['mp4', 'mov', 'avi', 'webm', 'm4v', '3gp', 'mkv'];
+        $ext = strtolower(pathinfo($request->input('filename'), PATHINFO_EXTENSION));
+        if (!in_array($ext, $allowedExt, true)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Format video tidak didukung. Gunakan MP4, MOV, AVI, WebM, M4V, 3GP, atau MKV.',
+            ], 422);
+        }
+
+        $uploadId = preg_replace('/[^a-zA-Z0-9_-]/', '', $request->input('upload_id'));
+        $chunkIndex = (int) $request->input('chunk_index');
+        $totalChunks = (int) $request->input('total_chunks');
+
+        $chunkDir = storage_path('app/private/video_chunks');
+        if (!is_dir($chunkDir)) {
+            mkdir($chunkDir, 0755, true);
+        }
+
+        $partFile = $chunkDir . '/' . Auth::id() . '_' . $uploadId . '.part';
+
+        // Reset file part jika ini potongan pertama
+        if ($chunkIndex === 0 && file_exists($partFile)) {
+            @unlink($partFile);
+        }
+
+        $chunkFile = $request->file('chunk');
+        $in = fopen($chunkFile->getRealPath(), 'rb');
+        $out = fopen($partFile, $chunkIndex === 0 ? 'wb' : 'ab');
+
+        if (!$in || !$out) {
+            if ($in) fclose($in);
+            if ($out) fclose($out);
+            return response()->json(['status' => 'error', 'message' => 'Gagal menyimpan potongan video di server.'], 500);
+        }
+
+        stream_copy_to_stream($in, $out);
+        fclose($in);
+        fclose($out);
+
+        // Batas keamanan maksimal 500MB per video
+        $maxBytes = 500 * 1024 * 1024;
+        if (filesize($partFile) > $maxBytes) {
+            @unlink($partFile);
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Ukuran video melebihi batas maksimal 500 MB.',
+            ], 422);
+        }
+
+        // Jika belum potongan terakhir, kembalikan progres
+        if ($chunkIndex < $totalChunks - 1) {
+            return response()->json([
+                'status' => 'uploading',
+                'chunk_index' => $chunkIndex,
+                'total_chunks' => $totalChunks,
+            ]);
+        }
+
+        // Potongan terakhir: pindahkan ke public/sapi/video
+        $targetDir = storage_path('app/public/sapi/video');
+        if (!is_dir($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
+
+        $originalSize = filesize($partFile);
+        $finalName = 'vid_' . Auth::id() . '_' . uniqid() . '.' . $ext;
+        $relativePath = 'sapi/video/' . $finalName;
+        $finalAbsPath = $targetDir . '/' . $finalName;
+
+        if (!@rename($partFile, $finalAbsPath)) {
+            copy($partFile, $finalAbsPath);
+            @unlink($partFile);
+        }
+
+        // Otomatis kompres video jika ffmpeg tersedia di server
+        $compressedPath = $this->compressVideoIfPossible($relativePath);
+        $isCompressed = ($compressedPath !== $relativePath);
+        $finalSize = Storage::disk('public')->exists($compressedPath)
+            ? Storage::disk('public')->size($compressedPath)
+            : $originalSize;
+
+        return response()->json([
+            'status' => 'completed',
+            'path' => $compressedPath,
+            'compressed' => $isCompressed,
+            'original_size_mb' => round($originalSize / (1024 * 1024), 2),
+            'final_size_mb' => round($finalSize / (1024 * 1024), 2),
+        ]);
+    }
+
+    /**
+     * Hapus video sementara yang baru diunggah jika peternak membatalkannya sebelum simpan form
+     */
+    public function deleteTempVideo(Request $request)
+    {
+        $path = (string) $request->input('path', '');
+        $prefix = 'sapi/video/vid_' . Auth::id() . '_';
+
+        if (str_starts_with($path, $prefix) && !str_contains($path, '..') && Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
+        }
+
+        return response()->json(['status' => 'deleted']);
+    }
+
+    /**
+     * Validasi path video hasil chunk upload agar aman dari path traversal
+     */
+    private function isValidUploadedVideoPath($path): bool
+    {
+        return is_string($path)
+            && str_starts_with($path, 'sapi/video/')
+            && !str_contains($path, '..')
+            && Storage::disk('public')->exists($path);
+    }
+
+    /**
+     * Kompres video otomatis menggunakan ffmpeg ke MP4 720p H.264 ringan jika ffmpeg tersedia.
+     * Jika ffmpeg belum terpasang di server, video asli tetap tersimpan utuh tanpa error.
+     */
+    private function compressVideoIfPossible(string $relativePath): string
+    {
+        $ffmpeg = $this->findFfmpegBinary();
+        if (!$ffmpeg) {
+            return $relativePath;
+        }
+
+        $inputPath = storage_path('app/public/' . $relativePath);
+        if (!file_exists($inputPath)) {
+            return $relativePath;
+        }
+
+        // Jika sudah MP4 dan ukurannya sudah ringan (<= 8MB), tidak perlu di-reencode
+        if (strtolower(pathinfo($inputPath, PATHINFO_EXTENSION)) === 'mp4' && filesize($inputPath) <= 8 * 1024 * 1024) {
+            return $relativePath;
+        }
+
+        @set_time_limit(300);
+
+        $compressedName = pathinfo($relativePath, PATHINFO_FILENAME) . '_compressed.mp4';
+        $compressedRel = 'sapi/video/' . $compressedName;
+        $outputPath = storage_path('app/public/' . $compressedRel);
+
+        $cmd = sprintf(
+            '%s -y -i %s -vf "scale=\'min(1280,iw)\':-2" -c:v libx264 -crf 28 -preset fast -c:a aac -b:a 96k -movflags +faststart %s 2>&1',
+            escapeshellarg($ffmpeg),
+            escapeshellarg($inputPath),
+            escapeshellarg($outputPath)
+        );
+
+        $output = [];
+        $returnCode = 1;
+        @exec($cmd, $output, $returnCode);
+
+        if ($returnCode === 0 && file_exists($outputPath) && filesize($outputPath) > 0) {
+            // Gunakan hasil kompresi jika lebih kecil atau jika format asli bukan mp4
+            if (filesize($outputPath) < filesize($inputPath) || strtolower(pathinfo($inputPath, PATHINFO_EXTENSION)) !== 'mp4') {
+                @unlink($inputPath);
+                return $compressedRel;
+            }
+            @unlink($outputPath);
+        } else {
+            @unlink($outputPath);
+        }
+
+        return $relativePath;
+    }
+
+    private function findFfmpegBinary(): ?string
+    {
+        $candidates = ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg', '/usr/bin/ffmpeg'];
+        foreach ($candidates as $bin) {
+            if (@is_executable($bin)) {
+                return $bin;
+            }
+        }
+        $which = trim((string) @shell_exec('which ffmpeg 2>/dev/null'));
+        return ($which && @is_executable($which)) ? $which : null;
     }
 
     // ─── Kelola Pesanan Masuk Peternak ──────────────
 
     public function pesanan(Request $request)
     {
+        Transaksi::autoCompleteExpiredOrders();
+
         $peternakId = Auth::id();
 
         // Ambil semua sapi milik peternak
@@ -550,6 +903,11 @@ class PeternakController extends Controller
         $statusLama = $transaksi->status;
         $statusBaru = $request->status;
 
+        // Wajib ada Surat Keterangan Pembelian dari Aparat Kampung sebelum sapi dikonfirmasi siap diambil / dikirim / selesai
+        if (in_array($statusBaru, ['dikirim', 'selesai'], true) && !$transaksi->has_surat) {
+            return back()->with('error', 'Surat Keterangan Pembelian dari Aparat Kampung belum diterbitkan. Peternak belum dapat mengonfirmasi sapi siap diambil atau dikirim.');
+        }
+
         $catatan = $request->catatan_status;
         if (empty($catatan)) {
             $catatan = match ($statusBaru) {
@@ -595,16 +953,29 @@ class PeternakController extends Controller
 
         $sisa = $transaksi->sisa_pembayaran;
 
+        // Otomatis perbarui status transaksi saat pelunasan dikonfirmasi tanpa perlu update manual
+        $nextStatus = $transaksi->status;
+        if (in_array($transaksi->status, ['menunggu_pembayaran', 'menunggu_verifikasi'], true)) {
+            $nextStatus = $transaksi->has_surat ? 'dikirim' : 'diproses';
+        } elseif ($transaksi->status === 'diproses' && $transaksi->has_surat) {
+            $nextStatus = 'dikirim';
+        }
+
         $transaksi->update([
             'fase_pembayaran' => 'lunas',
             'jumlah_pelunasan' => $sisa,
             'dibayarkan' => $transaksi->total_harga,
             'sisa_pembayaran' => 0,
-            'catatan_status' => 'Pelunasan sisa pembayaran telah diverifikasi & diterima oleh peternak. Transaksi resmi lunas.',
+            'status' => $nextStatus,
+            'catatan_status' => $nextStatus === 'dikirim'
+                ? 'Pelunasan telah dikonfirmasi LUNAS dan surat jalan telah terbit. Sapi siap dikirim / diambil.'
+                : 'Pelunasan sisa pembayaran telah diverifikasi & diterima oleh peternak. Transaksi resmi lunas dan sedang diproses.',
             'status_updated_at' => now(),
         ]);
 
-        return back()->with('success', "Pelunasan untuk pesanan {$transaksi->kode_transaksi} berhasil diverifikasi dan berstatus LUNAS!");
+        $transaksi->sapi?->update(['status_penjualan' => 'terjual']);
+
+        return back()->with('success', "Pelunasan untuk pesanan {$transaksi->kode_transaksi} berhasil dikonfirmasi LUNAS dan status otomatis diperbarui menjadi: " . $transaksi->fresh()->status_meta['label'] . '!');
     }
 
     /**

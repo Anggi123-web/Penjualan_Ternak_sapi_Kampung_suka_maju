@@ -3,8 +3,51 @@
 @section('title', 'Unggah Bukti Pembayaran — ' . $transaksi->kode_transaksi)
 
 @section('content')
-<div class="upload-pembayaran-page" style="padding-top: 140px; padding-bottom: 80px; min-height: calc(100vh - 110px); background: #fafafa;">
-    <div style="max-width: 680px; margin: 0 auto; padding: 0 20px;">
+<style>
+    .upload-pembayaran-page {
+        padding-top: 140px;
+        padding-bottom: 80px;
+        min-height: calc(100vh - 110px);
+        background: var(--bg-page, #fafafa);
+    }
+    .upload-pembayaran-card {
+        background: var(--bg-card, #ffffff);
+        border-radius: 16px;
+        border: 1px solid var(--border-color, rgba(0,0,0,0.06));
+        box-shadow: var(--card-shadow, 0 10px 25px -5px rgba(0,0,0,0.04));
+        overflow: hidden;
+        padding: 2.25rem;
+    }
+    .upload-summary-box > div {
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    .upload-actions-row {
+        display: flex;
+        gap: 1rem;
+    }
+    @media (max-width: 640px) {
+        .upload-pembayaran-page {
+            padding-top: 92px;
+            padding-bottom: 48px;
+        }
+        .upload-pembayaran-card {
+            padding: 1.25rem;
+            border-radius: 14px;
+        }
+        .upload-actions-row {
+            flex-direction: column-reverse;
+            gap: 0.75rem;
+        }
+        .upload-actions-row a,
+        .upload-actions-row button {
+            flex: none !important;
+            width: 100%;
+        }
+    }
+</style>
+<div class="upload-pembayaran-page">
+    <div style="max-width: 680px; margin: 0 auto; padding: 0 16px;">
 
         @if(session('success'))
             <div style="background: #d1fae5; border: 1px solid #34d399; color: #065f46; padding: 1rem 1.25rem; border-radius: 10px; margin-bottom: 2rem; font-weight: 500;">
@@ -22,7 +65,7 @@
             </div>
         @endif
 
-        <div style="background: var(--bg-card, #ffffff); border-radius: 16px; border: 1px solid var(--border-color, rgba(0,0,0,0.06)); box-shadow: var(--card-shadow, 0 10px 25px -5px rgba(0,0,0,0.04)); overflow: hidden; padding: 2.25rem;">
+        <div class="upload-pembayaran-card">
             
             <div style="text-align: center; margin-bottom: 2rem;">
                 <div style="width: 60px; height: 60px; background: rgba(16, 185, 129, 0.12); color: var(--green-brand, #10b981); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; margin: 0 auto 1rem;">
@@ -46,7 +89,7 @@
             </div>
 
             {{-- Ringkasan Pembayaran & Rekening Tujuan --}}
-            <div style="background: var(--bg-surface, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 2rem;">
+            <div class="upload-summary-box" style="background: var(--bg-surface, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; padding: 1.15rem 1.25rem; margin-bottom: 1.75rem;">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
                     <span style="color: var(--text-secondary, #64748b); font-size: 0.95rem;">Ternak Sapi:</span>
                     <strong style="color: var(--text-heading, #1e293b);">{{ $transaksi->sapi->jenis }} ({{ $transaksi->is_preorder ? 'Pre-Order' : 'Order' }})</strong>
@@ -123,7 +166,7 @@
                     </div>
                 </div>
 
-                <div style="display: flex; gap: 1rem;">
+                <div class="upload-actions-row">
                     <a href="{{ route('katalog.show', $transaksi->sapi_id) }}" style="flex: 1; height: 48px; display: inline-flex; align-items: center; justify-content: center; background: var(--bg-muted, #e2e8f0); color: var(--text-secondary, #475569); border: 1px solid var(--border-color, transparent); text-decoration: none; border-radius: 10px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.95rem;">
                         Nanti Saja
                     </a>

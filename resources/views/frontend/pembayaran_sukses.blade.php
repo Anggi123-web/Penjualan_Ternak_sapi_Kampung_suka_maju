@@ -3,8 +3,42 @@
 @section('title', 'Pesanan Berhasil — ' . $transaksi->kode_transaksi)
 
 @section('content')
-<div class="sukses-page" style="padding-top: 140px; padding-bottom: 80px; min-height: calc(100vh - 110px); background: var(--bg-body, #fafafa);">
-    <div style="max-width: 640px; margin: 0 auto; padding: 0 20px;">
+<style>
+    .sukses-page {
+        padding-top: 140px;
+        padding-bottom: 80px;
+        min-height: calc(100vh - 110px);
+        background: var(--bg-body, #fafafa);
+    }
+    .sukses-card {
+        background: var(--bg-card, #ffffff);
+        border-radius: 18px;
+        border: 1px solid var(--border-color, rgba(0,0,0,0.06));
+        box-shadow: var(--card-shadow, 0 10px 30px rgba(0,0,0,0.04));
+        padding: 2.5rem;
+        text-align: center;
+    }
+    .sukses-nota-box > div,
+    .sukses-nota-box > div > div {
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    @media (max-width: 640px) {
+        .sukses-page {
+            padding-top: 92px;
+            padding-bottom: 48px;
+        }
+        .sukses-card {
+            padding: 1.25rem;
+            border-radius: 14px;
+        }
+        .sukses-nota-box {
+            padding: 1rem !important;
+        }
+    }
+</style>
+<div class="sukses-page">
+    <div style="max-width: 640px; margin: 0 auto; padding: 0 16px;">
 
         @if(session('success'))
             <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: var(--green-brand, #065f46); padding: 1rem 1.25rem; border-radius: 10px; margin-bottom: 1.5rem; font-weight: 600; text-align: center;">
@@ -12,7 +46,7 @@
             </div>
         @endif
 
-        <div style="background: var(--bg-card, #ffffff); border-radius: 18px; border: 1px solid var(--border-color, rgba(0,0,0,0.06)); box-shadow: var(--card-shadow, 0 10px 30px rgba(0,0,0,0.04)); padding: 2.5rem; text-align: center;">
+        <div class="sukses-card">
             
             <div style="width: 72px; height: 72px; background: #10b981; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.25rem; margin: 0 auto 1.5rem; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);">
                 <i class="bi bi-check-lg"></i>
@@ -26,7 +60,7 @@
             </p>
 
             {{-- Nota Rincian --}}
-            <div style="background: var(--bg-surface, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 14px; padding: 1.5rem; text-align: left; margin-bottom: 2rem;">
+            <div class="sukses-nota-box" style="background: var(--bg-surface, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 14px; padding: 1.5rem; text-align: left; margin-bottom: 2rem;">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
                     <span style="color: var(--text-secondary, #64748b); font-size: 0.95rem;">Jenis Sapi:</span>
                     <strong style="color: var(--text-heading, #1e293b);">{{ $transaksi->sapi->jenis }}</strong>

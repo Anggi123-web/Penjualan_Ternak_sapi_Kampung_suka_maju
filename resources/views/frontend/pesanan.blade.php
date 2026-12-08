@@ -1027,6 +1027,12 @@
             <span>{{ session('info') }}</span>
         </div>
     @endif
+    @if(session('error'))
+        <div style="background: rgba(239, 68, 68, 0.12); border-left: 4px solid #ef4444; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; color: #991b1b; font-size: 0.88rem;">
+            <i class="bi bi-exclamation-circle-fill" style="font-size: 1.1rem; color: #dc2626;"></i>
+            <span>{{ session('error') }}</span>
+        </div>
+    @endif
 
     {{-- Top Header Banner (Ringkas & Mewah) --}}
     <div class="pesanan-header">
@@ -1528,9 +1534,11 @@
                                 </div>
                             @endif
                         </div>
-                        <button type="button" class="btn-action-outline" style="font-size: 0.74rem; padding: 0.3rem 0.65rem; border-color: #f59e0b; color: #b45309;" onclick="openReviewModal({{ $order->id }}, '{{ $order->kode_transaksi }}', '{{ addslashes($peternak->name ?? 'Peternak') }}', 'Sapi {{ addslashes($sapi->jenis ?? 'Ternak') }}', false, {{ $order->ulasan->rating }}, '{{ addslashes($order->ulasan->komentar) }}', {{ json_encode($order->ulasan->kategori ?? []) }})">
-                            <i class="bi bi-pencil-square"></i> Ubah
-                        </button>
+                        @if($order->bisa_diulas)
+                            <button type="button" class="btn-action-outline" style="font-size: 0.74rem; padding: 0.3rem 0.65rem; border-color: #f59e0b; color: #b45309;" onclick="openReviewModal({{ $order->id }}, '{{ $order->kode_transaksi }}', '{{ addslashes($peternak->name ?? 'Peternak') }}', 'Sapi {{ addslashes($sapi->jenis ?? 'Ternak') }}', false, {{ $order->ulasan->rating }}, '{{ addslashes($order->ulasan->komentar) }}', {{ json_encode($order->ulasan->kategori ?? []) }})">
+                                <i class="bi bi-pencil-square"></i> Ubah
+                            </button>
+                        @endif
                     </div>
                     @if($order->ulasan->balasan_peternak)
                         <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed #fde68a; font-size: 0.78rem; color: #047857;">
@@ -1543,18 +1551,30 @@
             {{-- Footer Aksi (Hierarki Jelas & Responsif) --}}
             <div class="order-card-footer">
                 <div class="footer-actions-left">
-                    {{-- Aksi Utama 1: Konfirmasi Selesai & Beri Ulasan --}}
-                    @if($order->status === 'dikirim')
+                    {{-- Aksi Utama 1: Konfirmasi Selesai & Beri Ulasan (Otomatis selesai & hilang setelah 3 hari) --}}
+                    @if($order->bisa_konfirmasi_selesai)
                         <button type="button" class="btn-action-primary" style="background: linear-gradient(135deg, #10b981, #059669);" onclick="openReviewModal({{ $order->id }}, '{{ $order->kode_transaksi }}', '{{ addslashes($peternak->name ?? 'Peternak') }}', 'Sapi {{ addslashes($sapi->jenis ?? 'Ternak') }}', true)">
                             <i class="bi bi-check-circle-fill"></i> Konfirmasi Selesai & Beri Ulasan
                         </button>
+                        @if($order->sisa_waktu_konfirmasi)
+                            <span style="font-size: 0.74rem; color: #64748b; display: inline-flex; align-items: center; gap: 4px;">
+                                <i class="bi bi-clock-history" style="color: #059669;"></i>
+                                Otomatis selesai dalam <strong>{{ $order->sisa_waktu_konfirmasi }}</strong>
+                            </span>
+                        @endif
                     @endif
 
-                    {{-- Aksi Utama 2: Beri Ulasan Peternak --}}
-                    @if($order->status === 'selesai' && !$order->ulasan)
+                    {{-- Aksi Utama 2: Beri Ulasan Peternak (Hilang otomatis setelah 3 hari) --}}
+                    @if($order->status === 'selesai' && !$order->ulasan && $order->bisa_diulas)
                         <button type="button" class="btn-action-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 3px 10px rgba(245, 158, 11, 0.25);" onclick="openReviewModal({{ $order->id }}, '{{ $order->kode_transaksi }}', '{{ addslashes($peternak->name ?? 'Peternak') }}', 'Sapi {{ addslashes($sapi->jenis ?? 'Ternak') }}', false)">
                             <i class="bi bi-star-fill"></i> Beri Ulasan Peternak
                         </button>
+                        @if($order->sisa_waktu_ulasan)
+                            <span style="font-size: 0.74rem; color: #64748b; display: inline-flex; align-items: center; gap: 4px;">
+                                <i class="bi bi-hourglass-split" style="color: #d97706;"></i>
+                                Batas ulasan: <strong>{{ $order->sisa_waktu_ulasan }}</strong> lagi
+                            </span>
+                        @endif
                     @endif
 
                     {{-- Aksi Utama 3: Unggah Bukti Bayar DP jika belum bayar --}}
@@ -1718,7 +1738,7 @@
                         <i class="bi bi-star-fill star-btn" data-val="5"></i>
                     </div>
                     <div id="ratingLabel" style="font-weight: 700; color: #d97706; font-size: 0.85rem; margin-top: 4px;">
-                        ⭐⭐⭐⭐⭐ Sangat Puas & Direkomendasikan!
+                        <i class="bi bi-hand-thumbs-up-fill"></i> Sangat Puas & Direkomendasikan!
                     </div>
                 </div>
 
@@ -1871,13 +1891,13 @@
         });
 
         var labels = {
-            1: '⭐ Sangat Kurang',
-            2: '⭐⭐ Kurang Memuaskan',
-            3: '⭐⭐⭐ Cukup Baik',
-            4: '⭐⭐⭐⭐ Puas!',
-            5: '⭐⭐⭐⭐⭐ Sangat Puas & Direkomendasikan!'
+            1: 'Sangat Kurang',
+            2: 'Kurang Memuaskan',
+            3: 'Cukup Baik',
+            4: 'Puas!',
+            5: 'Sangat Puas & Direkomendasikan!'
         };
-        document.getElementById('ratingLabel').innerText = labels[val] || '';
+        document.getElementById('ratingLabel').innerHTML = '<i class="bi bi-star-fill"></i> ' + (labels[val] || '');
     }
 
     // Interactive Star Click & Hover

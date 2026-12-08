@@ -18,6 +18,11 @@ class PembayaranController extends Controller
     {
         $sapi = Sapi::with('peternak')->findOrFail($sapi_id);
 
+        if (!$sapi->is_active || $sapi->status_kesehatan !== 'sehat') {
+            return redirect()->route('katalog.index')
+                ->with('error', 'Mohon maaf, ternak sapi ini belum dinyatakan Sehat oleh Mantri Hewan sehingga tidak dapat dibeli.');
+        }
+
         if ($sapi->is_terjual) {
             return redirect()->route('katalog.index')
                 ->with('error', 'Mohon maaf, ternak sapi ini sudah dibeli/dipesan dan tidak lagi tersedia di katalog.');
@@ -60,6 +65,11 @@ class PembayaranController extends Controller
     public function store(Request $request, $sapi_id)
     {
         $sapi = Sapi::findOrFail($sapi_id);
+
+        if (!$sapi->is_active || $sapi->status_kesehatan !== 'sehat') {
+            return redirect()->route('katalog.index')
+                ->with('error', 'Mohon maaf, ternak sapi ini belum dinyatakan Sehat oleh Mantri Hewan sehingga tidak dapat dibeli.');
+        }
 
         if ($sapi->is_terjual) {
             return redirect()->route('katalog.index')

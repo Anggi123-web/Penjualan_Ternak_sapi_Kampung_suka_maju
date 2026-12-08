@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- Unified SIPETER Design System & Dark/Light Mode Theme -->
-    <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ file_exists(public_path('css/theme.css')) ? filemtime(public_path('css/theme.css')) : time() }}">
     <script src="{{ asset('js/theme-manager.js') }}"></script>
 
     <style>
@@ -54,6 +54,7 @@
 
         .sidebar {
             width: 280px;
+            max-width: 85vw;
             background: var(--bg-card);
             backdrop-filter: blur(20px);
             border-right: 1px solid var(--border-color);
@@ -64,6 +65,8 @@
             top: 0;
             left: 0;
             bottom: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             z-index: 50;
             transition: transform 0.3s ease;
         }
@@ -218,8 +221,10 @@
 
         .main-content {
             flex: 1;
+            min-width: 0;
             margin-left: 280px;
             padding: 2rem;
+            width: calc(100% - 280px);
         }
 
         .page-header {
@@ -318,7 +323,10 @@
         /* Mobile */
         .mobile-header {
             display: none;
-            padding: 1rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 35;
+            padding: 0.85rem 1rem;
             background: var(--bg-card);
             border-bottom: 1px solid var(--border-color);
             justify-content: space-between;
@@ -341,6 +349,12 @@
             z-index: 40;
         }
 
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
         @media (max-width: 768px) {
             .sidebar {
                 transform: translateX(-100%);
@@ -356,6 +370,8 @@
 
             .main-content {
                 margin-left: 0;
+                width: 100%;
+                padding: 1.25rem 1rem;
             }
 
             .mobile-header {
@@ -363,7 +379,43 @@
             }
 
             .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.85rem;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .stats-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                padding: 1rem 0.85rem;
+            }
+
+            .page-header {
+                margin-bottom: 1.25rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.35rem;
+            }
+
+            .page-header p {
+                font-size: 0.85rem;
+            }
+
+            .content-card {
+                padding: 1rem;
+                border-radius: 12px;
+            }
+
+            .stat-card {
+                padding: 1.1rem;
+            }
+
+            .stat-card-value {
+                font-size: 1.5rem;
             }
         }
     </style>

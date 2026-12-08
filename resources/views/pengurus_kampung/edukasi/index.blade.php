@@ -4,8 +4,8 @@
 
 @section('content')
 <div class="mobile-header">
-    <span style="font-weight: 700;">🏘️ Pengurus Kampung</span>
-    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <span style="font-weight: 700;"><i class="bi bi-houses"></i> Pengurus Kampung</span>
+    <button class="hamburger" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
 </div>
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
@@ -14,12 +14,12 @@
 
     <main class="main-content">
         <div class="page-header">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                 <div>
                     <h1>Kelola Pamflet Edukasi</h1>
                     <p>Kelola pamflet edukasi yang akan ditampilkan di beranda.</p>
                 </div>
-                <a href="{{ route('pengurus_kampung.edukasi.create') }}" class="btn-primary" style="text-decoration: none;">
+                <a href="{{ route('pengurus_kampung.edukasi.create') }}" class="btn-primary" style="text-decoration: none; padding: 0.65rem 1.15rem; border-radius: 0.5rem; background: #8b5cf6; color: white; font-weight: 700; font-size: 0.88rem;">
                     + Tambah Edukasi
                 </a>
             </div>
@@ -37,7 +37,7 @@
                     <p style="color: var(--text-secondary); font-size: 1.1rem;">Belum ada pamflet edukasi yang diunggah.</p>
                 </div>
             @else
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 1.25rem;">
                     @foreach($edukasis as $edukasi)
                         <div class="edukasi-card" style="border: 1px solid var(--border-color); border-radius: 0.75rem; overflow: hidden; background: var(--bg-card); color: var(--text-primary);">
                             <div style="height: 200px; overflow: hidden; background: var(--bg-muted); display: flex; align-items: center; justify-content: center;">

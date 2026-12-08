@@ -355,7 +355,7 @@
 
 @if (session('success'))
     <div class="alert-success">
-        ✅ {{ session('success') }}
+        <i class="bi bi-check-circle-fill"></i> {{ session('success') }}
     </div>
 @endif
 
@@ -367,7 +367,7 @@
 {{-- Media Section --}}
 <div class="detail-media">
     <div class="media-card">
-        <div class="media-card-header">📷 Foto</div>
+        <div class="media-card-header"><i class="bi bi-camera"></i> Foto</div>
         <div class="media-body">
             @if (is_array($sapi->foto) && count($sapi->foto) > 0)
                 <div class="foto-grid">
@@ -381,7 +381,7 @@
                 </div>
             @else
                 <div class="media-placeholder">
-                    <div class="media-placeholder-icon">📷</div>
+                    <div class="media-placeholder-icon"><i class="bi bi-image"></i></div>
                     <div class="media-placeholder-text">Belum ada foto</div>
                 </div>
             @endif
@@ -389,7 +389,7 @@
     </div>
 
     <div class="media-card">
-        <div class="media-card-header">🎥 Video</div>
+        <div class="media-card-header"><i class="bi bi-camera-video"></i> Video</div>
         <div class="media-body">
             @if (is_array($sapi->video) && count($sapi->video) > 0)
                 <div class="video-list">
@@ -401,7 +401,7 @@
                 </div>
             @else
                 <div class="media-placeholder">
-                    <div class="media-placeholder-icon">🎥</div>
+                    <div class="media-placeholder-icon"><i class="bi bi-film"></i></div>
                     <div class="media-placeholder-text">Belum ada video</div>
                 </div>
             @endif
@@ -412,7 +412,7 @@
 {{-- Info Section --}}
 <div class="detail-layout" style="margin-top: 1.5rem;">
     <div class="info-card">
-        <h3>🐮 Data Sapi</h3>
+        <h3><i class="bi bi-info-circle"></i> Data Sapi</h3>
         <div class="info-row">
             <span class="info-label">Jenis</span>
             <span class="info-value">{{ $sapi->jenis }}</span>
@@ -433,9 +433,9 @@
             <span class="info-label">Tipe Penjualan</span>
             <span class="info-value">
                 @if($sapi->is_preorder)
-                    <span style="background: rgba(245,158,11,0.15); color: #fbbf24; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;">📋 Pre-Order</span>
+                    <span style="background: rgba(245,158,11,0.15); color: #fbbf24; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;"><i class="bi bi-hourglass-split"></i> Pre-Order</span>
                 @else
-                    <span style="background: rgba(16,185,129,0.15); color: #6ee7b7; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;">🛒 Order</span>
+                    <span style="background: rgba(16,185,129,0.15); color: #6ee7b7; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;"><i class="bi bi-lightning-charge-fill"></i> Order</span>
                 @endif
             </span>
         </div>
@@ -454,11 +454,11 @@
     </div>
 
     <div class="info-card">
-        <h3>🩺 Riwayat Kesehatan</h3>
+        <h3><i class="bi bi-heart-pulse"></i> Riwayat Kesehatan</h3>
 
         @if ($sapi->status_kesehatan === 'sehat')
             <div class="health-badge-lg health-sehat">
-                <span class="health-icon">✅</span>
+                <span class="health-icon"><i class="bi bi-check-circle-fill"></i></span>
                 <div class="health-info">
                     <h4>Terverifikasi Sehat</h4>
                     <p>Sapi ini telah diperiksa dan dinyatakan sehat.</p>
@@ -466,7 +466,7 @@
             </div>
         @elseif ($sapi->status_kesehatan === 'tidak_sehat')
             <div class="health-badge-lg health-tidak-sehat">
-                <span class="health-icon">❌</span>
+                <span class="health-icon"><i class="bi bi-x-circle-fill"></i></span>
                 <div class="health-info">
                     <h4>Tidak Sehat</h4>
                     <p>Sapi ini telah diperiksa dan ditemukan masalah kesehatan.</p>
@@ -474,7 +474,7 @@
             </div>
         @else
             <div class="health-badge-lg health-belum">
-                <span class="health-icon">⏳</span>
+                <span class="health-icon"><i class="bi bi-hourglass-split"></i></span>
                 <div class="health-info">
                     <h4>Belum Diperiksa</h4>
                     <p>Menunggu pemeriksaan dari Mantri Hewan.</p>
@@ -498,7 +498,7 @@
 
     @if ($sapi->latitude && $sapi->longitude)
         <div class="info-card" style="grid-column: 1 / -1; margin-top: 1.5rem;">
-            <h3>📍 Lokasi Sapi / Kandang</h3>
+            <h3><i class="bi bi-geo-alt-fill"></i> Lokasi Sapi / Kandang</h3>
             <div class="lokasi-grid">
                 <div>
                     <div id="map"></div>
@@ -518,7 +518,7 @@
                     </div>
                     <div style="margin-top: 1.25rem;">
                         <a href="https://www.google.com/maps/search/?api=1&query={{ $sapi->latitude }},{{ $sapi->longitude }}" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 10px; color: var(--accent-blue-text); font-weight: 600; text-decoration: none; font-size: 0.85rem; transition: all 0.2s;" onmouseover="this.style.background='rgba(59,130,246,0.2)'" onmouseout="this.style.background='rgba(59,130,246,0.1)'">
-                            🗺️ Buka di Google Maps
+                            <i class="bi bi-geo-alt"></i> Buka di Google Maps
                         </a>
                     </div>
                 </div>
@@ -530,13 +530,13 @@
 {{-- Actions --}}
 <div class="detail-actions">
     <a href="{{ route('peternak.sapi.edit', $sapi->id) }}" class="btn-edit" id="btn-edit-sapi">
-        ✏️ Edit Data
+        <i class="bi bi-pencil-square"></i> Edit Data
     </a>
     <form method="POST" action="{{ route('peternak.sapi.delete', $sapi->id) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data sapi ini?')" style="display: inline;">
         @csrf
         @method('DELETE')
         <button type="submit" class="btn-delete" id="btn-hapus-sapi">
-            🗑️ Hapus
+            <i class="bi bi-trash3"></i> Hapus
         </button>
     </form>
 </div>

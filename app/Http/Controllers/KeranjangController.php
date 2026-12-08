@@ -11,10 +11,12 @@ class KeranjangController extends Controller
 {
     public function index()
     {
-        // Bersihkan otomatis jika sapi sudah dipesan oleh pembeli lain
-        $terjualIds = Sapi::terjual()->pluck('id');
-        if ($terjualIds->isNotEmpty()) {
-            Keranjang::where('user_id', Auth::id())->whereIn('sapi_id', $terjualIds)->delete();
+        // Bersihkan otomatis jika sapi sudah dipesan, dinonaktifkan, atau tidak lolos pemeriksaan kesehatan
+        $tidakTersediaIds = Sapi::terjual()->pluck('id')
+            ->merge(Sapi::where('is_active', false)->orWhere('status_kesehatan', '!=', 'sehat')->pluck('id'))
+            ->unique();
+        if ($tidakTersediaIds->isNotEmpty()) {
+            Keranjang::where('user_id', Auth::id())->whereIn('sapi_id', $tidakTersediaIds)->delete();
         }
 
         $keranjangs = Keranjang::with('sapi.peternak')->where('user_id', Auth::id())->get();
@@ -28,6 +30,10 @@ class KeranjangController extends Controller
         ]);
 
         $sapi = Sapi::findOrFail($request->sapi_id);
+
+        if (!$sapi->is_active || $sapi->status_kesehatan !== 'sehat') {
+            return back()->with('error', 'Mohon maaf, ternak sapi ini belum lolos verifikasi kesehatan Mantri Hewan dan belum tersedia di katalog publik.');
+        }
 
         if ($sapi->is_terjual) {
             return back()->with('error', 'Mohon maaf, ternak sapi ini sudah dipesan/terjual dan tidak dapat ditambahkan ke keranjang.');

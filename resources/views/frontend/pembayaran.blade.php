@@ -851,7 +851,7 @@
     @media (max-width: 900px) {
         .pembayaran-grid {
             grid-template-columns: 1fr;
-            gap: 40px;
+            gap: 32px;
         }
 
         .action-buttons-wrapper {
@@ -860,6 +860,46 @@
 
         .btn-pembayaran {
             flex: 1;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .pembayaran-page {
+            padding-top: 92px !important;
+            padding-bottom: 50px !important;
+        }
+
+        .pembayaran-page > div {
+            padding: 0 12px !important;
+        }
+
+        .foto-ternak-box {
+            height: 240px;
+        }
+
+        .spec-row,
+        .summary-row {
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .total-summary-card {
+            padding: 1rem 1.15rem;
+        }
+
+        .summary-label,
+        .summary-val {
+            font-size: 0.92rem;
+        }
+
+        .action-buttons-wrapper {
+            flex-direction: column-reverse;
+            gap: 0.75rem;
+        }
+
+        .btn-pembayaran {
+            width: 100%;
+            min-width: 0;
         }
     }
 </style>

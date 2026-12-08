@@ -386,7 +386,7 @@
 
 @if (session('success'))
     <div class="alert-success">
-        ✅ {{ session('success') }}
+        <i class="bi bi-check-circle-fill"></i> {{ session('success') }}
     </div>
 @endif
 
@@ -396,10 +396,10 @@
     </div>
     <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
         <a href="{{ route('peternak.sapi.sampah') }}" class="btn-sampah-nav" id="btn-sampah-peternak" title="Lihat Sapi di Sampah">
-            <span>🗑️</span> Sampah ({{ $totalSampah ?? 0 }})
+            <i class="bi bi-trash3"></i> Sampah ({{ $totalSampah ?? 0 }})
         </a>
         <a href="{{ route('peternak.sapi.create') }}" class="btn-primary" id="btn-tambah-sapi">
-            <span>＋</span> Tambah Data Sapi
+            <i class="bi bi-plus-lg"></i> Tambah Data Sapi
         </a>
     </div>
 </div>
@@ -407,11 +407,11 @@
 @if ($sapis->isEmpty())
     <div class="content-card">
         <div class="empty-state">
-            <div class="empty-state-icon">🐄</div>
+            <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
             <h3>Belum Ada Data Sapi</h3>
             <p>Mulai tambahkan data sapi Anda untuk dijual. Klik tombol "Tambah Data Sapi" di atas.</p>
             <a href="{{ route('peternak.sapi.create') }}" class="btn-primary">
-                <span>＋</span> Tambah Data Sapi
+                <i class="bi bi-plus-lg"></i> Tambah Data Sapi
             </a>
         </div>
     </div>
@@ -429,7 +429,8 @@
                             </span>
                         </div>
                     @else
-                        <div class="sapi-card-img-placeholder" style="position: relative;">🐮
+                        <div class="sapi-card-img-placeholder" style="position: relative;">
+                            <i class="bi bi-image" style="font-size: 2.5rem; opacity: 0.5;"></i>
                             <span style="position: absolute; top: 0.75rem; left: 0.75rem; padding: 0.25rem 0.75rem; border-radius: 6px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
                                 {{ $sapi->is_preorder ? 'background: rgba(245,158,11,0.9); color: #fff;' : 'background: rgba(16,185,129,0.9); color: #fff;' }}">
                                 {{ $sapi->tipe_penjualan_label }}
@@ -449,36 +450,36 @@
 
                         <div class="sapi-card-details">
                             <div class="sapi-detail-item">
-                                📅 <strong>{{ $sapi->umur_formatted }}</strong>
+                                <i class="bi bi-calendar3"></i> <strong>{{ $sapi->umur_formatted }}</strong>
                             </div>
                             <div class="sapi-detail-item">
-                                ⚖️ <strong>{{ number_format($sapi->bobot, 0) }} kg</strong>
+                                <i class="bi bi-speedometer2"></i> <strong>{{ number_format($sapi->bobot, 0) }} kg</strong>
                             </div>
                         </div>
 
                         <div style="margin-bottom: 0.5rem;">
                             @if ($sapi->status_kesehatan === 'sehat')
-                                <span class="health-badge health-sehat">✅ Terverifikasi Sehat</span>
+                                <span class="health-badge health-sehat"><i class="bi bi-check-circle-fill"></i> Terverifikasi Sehat</span>
                             @elseif ($sapi->status_kesehatan === 'tidak_sehat')
-                                <span class="health-badge health-tidak-sehat">❌ Tidak Sehat</span>
+                                <span class="health-badge health-tidak-sehat"><i class="bi bi-x-circle-fill"></i> Tidak Sehat</span>
                             @else
-                                <span class="health-badge health-belum">⏳ Belum Diperiksa</span>
+                                <span class="health-badge health-belum"><i class="bi bi-hourglass-split"></i> Belum Diperiksa</span>
                             @endif
                         </div>
                     </div>
 
                     <div class="sapi-card-actions">
                         <a href="{{ route('peternak.sapi.show', $sapi->id) }}" class="btn-action btn-detail" id="btn-detail-sapi-{{ $sapi->id }}" title="Lihat Detail">
-                            <span>👁️</span> Detail
+                            <i class="bi bi-eye"></i> Detail
                         </a>
                         <a href="{{ route('peternak.sapi.edit', $sapi->id) }}" class="btn-action btn-edit" id="btn-edit-sapi-{{ $sapi->id }}" title="Edit Data Sapi">
-                            <span>✏️</span> Edit
+                            <i class="bi bi-pencil-square"></i> Edit
                         </a>
                         <form method="POST" action="{{ route('peternak.sapi.delete', $sapi->id) }}" onsubmit="return confirm('Pindahkan data sapi ini ke Sampah?')" class="action-form">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn-action btn-delete" id="btn-delete-sapi-{{ $sapi->id }}" title="Pindahkan ke Sampah">
-                                <span>🗑️</span> Hapus
+                                <i class="bi bi-trash3"></i> Hapus
                             </button>
                         </form>
                     </div>

@@ -4,8 +4,8 @@
 
 @section('content')
 <div class="mobile-header">
-    <span style="font-weight: 700;">🏘️ Pengurus Kampung</span>
-    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <span style="font-weight: 700;"><i class="bi bi-houses"></i> Pengurus Kampung</span>
+    <button class="hamburger" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
 </div>
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
@@ -57,13 +57,13 @@
                         <!-- Dynamic blocks will be appended here -->
                     </div>
 
-                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem;">
                         <button type="button" onclick="addBlock('poin')" style="padding: 0.5rem 1rem; border-radius: 0.5rem; background: rgba(59, 130, 246, 0.1); color: var(--accent-blue-text); border: 1px dashed var(--accent-blue-text); cursor: pointer; font-weight: 600;">+ Tambah Poin</button>
                         <button type="button" onclick="addBlock('gambar')" style="padding: 0.5rem 1rem; border-radius: 0.5rem; background: rgba(16, 185, 129, 0.1); color: var(--green-brand); border: 1px dashed var(--green-brand); cursor: pointer; font-weight: 600;">+ Tambah Gambar</button>
                     </div>
                 </div>
 
-                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem;">
                     <a href="{{ route('pengurus_kampung.edukasi.index') }}" class="btn-secondary" style="padding: 0.75rem 1.5rem; border-radius: 0.5rem; background: var(--bg-muted); color: var(--text-secondary); text-decoration: none; border: 1px solid var(--border-color);">Batal</a>
                     <button type="submit" class="btn-primary" style="padding: 0.75rem 1.5rem; border-radius: 0.5rem; background: #8b5cf6; color: white; border: none; cursor: pointer;">Simpan Edukasi</button>
                 </div>

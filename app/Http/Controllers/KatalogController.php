@@ -87,13 +87,21 @@ class KatalogController extends Controller
     {
         $query = Sapi::with(['peternak', 'verifier', 'transaksiAktif']);
         
-        // Aparat kampung, peternak pemilik, atau publik bisa melihat detail (bahkan jika nonaktif/terjual)
-        if (!auth()->check() || (auth()->user()->role !== 'pengurus_kampung' && auth()->id() !== Sapi::withTrashed()->find($id)?->user_id)) {
+        // Aparat kampung, mantri hewan, atau peternak pemilik bisa melihat detail walau belum diperiksa/nonaktif;
+        // publik & pembeli hanya bisa mengakses sapi yang aktif & sudah dinyatakan SEHAT oleh Mantri Hewan
+        $isPrivileged = auth()->check() && (
+            in_array(auth()->user()->role, ['pengurus_kampung', 'mantri_hewan'], true)
+            || auth()->id() === Sapi::withTrashed()->find($id)?->user_id
+        );
+
+        if (!$isPrivileged) {
             $query->where(function ($q) {
-                $q->where('is_active', true)
-                  ->orWhereHas('transaksis', function ($tq) {
-                      $tq->where('status', '!=', 'dibatalkan');
-                  });
+                $q->where(function ($avail) {
+                    $avail->where('is_active', true)
+                          ->where('status_kesehatan', 'sehat');
+                })->orWhereHas('transaksis', function ($tq) {
+                    $tq->where('status', '!=', 'dibatalkan');
+                });
             });
         }
 

@@ -93,11 +93,13 @@ class Sapi extends Model
     }
 
     /**
-     * Scope untuk sapi yang masih tersedia (aktif dan belum terjual/dipesan)
+     * Scope untuk sapi yang masih tersedia di katalog publik
+     * (aktif, sudah dinyatakan SEHAT oleh Mantri Hewan, dan belum terjual/dipesan)
      */
     public function scopeTersedia($query)
     {
         return $query->where('is_active', true)
+            ->where('status_kesehatan', 'sehat')
             ->where(function ($q) {
                 $q->whereNull('status_penjualan')
                   ->orWhere('status_penjualan', 'tersedia');

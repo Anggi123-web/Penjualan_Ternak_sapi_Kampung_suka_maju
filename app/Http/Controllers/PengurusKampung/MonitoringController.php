@@ -15,6 +15,8 @@ class MonitoringController extends Controller
      */
     public function index(Request $request)
     {
+        Transaksi::autoCompleteExpiredOrders();
+
         $tab = $request->query('tab', 'semua');
 
         $counts = [
@@ -96,16 +98,30 @@ class MonitoringController extends Controller
             $catatan .= ' Catatan: ' . $request->catatan_aparat;
         }
 
+        // Otomatis perbarui status transaksi saat surat resmi diterbitkan tanpa perlu update manual
+        $nextStatus = $transaksi->status;
+        if (in_array($transaksi->status, ['menunggu_pembayaran', 'menunggu_verifikasi'], true)) {
+            $nextStatus = 'diproses';
+        } elseif ($transaksi->status === 'diproses') {
+            $isSudahLunas = !$transaksi->is_preorder || $transaksi->is_lunas;
+            if ($isSudahLunas) {
+                $nextStatus = 'dikirim';
+            }
+        }
+
         $transaksi->update([
             'surat_keterangan' => $path,
             'nomor_surat' => $request->nomor_surat,
             'surat_released_at' => now(),
             'surat_aparat_id' => Auth::id(),
+            'status' => $nextStatus,
             'status_updated_at' => now(),
             'catatan_status' => $catatan,
         ]);
 
-        return back()->with('success', "Surat Keterangan Jalan Ternak No. {$request->nomor_surat} untuk transaksi {$transaksi->kode_transaksi} berhasil dirilis dalam bentuk dokumen resmi!");
+        $transaksi->sapi?->update(['status_penjualan' => 'terjual']);
+
+        return back()->with('success', "Surat Keterangan Jalan Ternak No. {$request->nomor_surat} berhasil dirilis dan status otomatis diperbarui menjadi: " . $transaksi->fresh()->status_meta['label'] . '!');
     }
 
     /**

@@ -51,9 +51,17 @@
             <span class="nav-icon"><i class="bi bi-clipboard-data"></i></span>
             Laporan Triwulan
         </a>
-        <a href="{{ route('iklan.index') }}" class="{{ request()->routeIs('iklan.*') ? 'active' : '' }}">
+        <a href="{{ route('iklan.index') }}" class="{{ request()->routeIs('iklan.*') && !request()->routeIs('pengurus_kampung.edukasi.*') ? 'active' : '' }}">
             <span class="nav-icon"><i class="bi bi-image"></i></span>
             Kelola Iklan
+        </a>
+        <a href="{{ route('pengurus_kampung.edukasi.index') }}" class="{{ request()->routeIs('pengurus_kampung.edukasi.*') ? 'active' : '' }}">
+            <span class="nav-icon"><i class="bi bi-book"></i></span>
+            Edukasi & Info
+        </a>
+        <a href="#">
+            <span class="nav-icon"><i class="bi bi-gear"></i></span>
+            Pengaturan
         </a>
     </nav>
 

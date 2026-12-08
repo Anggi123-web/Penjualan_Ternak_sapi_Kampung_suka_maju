@@ -257,6 +257,48 @@ p, span, li, label {
     transform: translateX(-3px);
 }
 
+/* Responsive Floating Top Controls for Mobile Devices & Tablets */
+@media (max-width: 640px) {
+    .auth-top-left,
+    .auth-top-right {
+        top: 12px !important;
+    }
+    .auth-top-left {
+        left: 12px !important;
+    }
+    .auth-top-right {
+        right: 12px !important;
+    }
+    .sipeter-back-btn {
+        padding: 6px 12px !important;
+        font-size: 0.78rem !important;
+        gap: 5px !important;
+    }
+    .sipeter-theme-toggle-btn {
+        padding: 6px 12px !important;
+        font-size: 0.78rem !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .auth-top-left {
+        left: 8px !important;
+        top: 10px !important;
+    }
+    .auth-top-right {
+        right: 8px !important;
+        top: 10px !important;
+    }
+    .sipeter-back-btn {
+        padding: 5px 10px !important;
+        font-size: 0.74rem !important;
+    }
+    .sipeter-theme-toggle-btn {
+        padding: 5px 10px !important;
+        font-size: 0.74rem !important;
+    }
+}
+
 /* ═════════════════════════════════════════════════════════════════════════
    5. FRONTEND LAYOUT THEME ADAPTATIONS
    ═════════════════════════════════════════════════════════════════════════ */
@@ -278,17 +320,82 @@ p, span, li, label {
 }
 
 .nav-search-wrapper-p {
-    background: var(--input-bg) !important;
+    background: var(--bg-surface) !important;
+    border-color: rgba(var(--green-brand-rgb, 0, 167, 64), 0.35) !important;
+}
+
+.nav-search-wrapper-p:hover {
     border-color: var(--green-brand) !important;
 }
 
-.nav-search-input-p {
+.nav-search-wrapper-p:focus-within {
+    border-color: var(--green-brand) !important;
+    background: var(--bg-surface) !important;
+}
+
+[data-theme="dark"] .nav-search-wrapper-p {
+    background: var(--bg-surface) !important;
+    border-color: rgba(var(--green-brand-rgb, 0, 167, 64), 0.45) !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3) !important;
+}
+
+[data-theme="dark"] .nav-search-wrapper-p:hover {
+    border-color: var(--green-brand) !important;
+}
+
+[data-theme="dark"] .nav-search-wrapper-p:focus-within {
+    background: var(--bg-surface-elevated, #243044) !important;
+    border-color: var(--green-brand) !important;
+    box-shadow: 0 0 0 3.5px rgba(0, 167, 64, 0.25), 0 4px 16px rgba(0, 0, 0, 0.45) !important;
+}
+
+.nav-search-input-p,
+.nav-search-input-p:focus,
+.nav-search-input-p:hover,
+.nav-search-input-p:active,
+.nav-search-wrapper-p input,
+.nav-search-wrapper-p input:focus,
+[data-theme="light"] .nav-search-input-p,
+[data-theme="light"] .nav-search-input-p:focus,
+[data-theme="dark"] .nav-search-input-p,
+[data-theme="dark"] .nav-search-input-p:focus {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
     background: transparent !important;
     color: var(--text-primary) !important;
 }
 
+.search-input-group input,
+.search-input-group input:focus,
+[data-theme="light"] .search-input-group input,
+[data-theme="light"] .search-input-group input:focus,
+[data-theme="dark"] .search-input-group input,
+[data-theme="dark"] .search-input-group input:focus,
+.chat-search-input,
+.chat-search-input:focus,
+[data-theme="light"] .chat-search-input,
+[data-theme="dark"] .chat-search-input {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
 .nav-search-input-p::placeholder {
     color: var(--text-muted) !important;
+}
+
+.nav-search-icon-p {
+    color: var(--green-brand) !important;
+}
+
+.nav-search-clear-p {
+    color: var(--text-muted) !important;
+}
+
+.nav-search-clear-p:hover {
+    color: #ef4444 !important;
 }
 
 .user-menu-dropdown .dropdown-content > div {
@@ -411,8 +518,8 @@ footer.footer {
 }
 
 /* Form inputs & Selects */
-input[type="text"],
-input[type="search"],
+input[type="text"]:not(.nav-search-input-p):not(.chat-search-input):not(.search-inner-input),
+input[type="search"]:not(.nav-search-input-p):not(.chat-search-input):not(.search-inner-input),
 input[type="email"],
 input[type="password"],
 input[type="number"],
@@ -426,7 +533,7 @@ textarea {
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-input:focus,
+input:not(.nav-search-input-p):not(.chat-search-input):not(.search-inner-input):focus,
 select:focus,
 textarea:focus {
     border-color: var(--input-focus-border) !important;
@@ -514,8 +621,16 @@ textarea:focus {
     box-shadow: var(--card-shadow-hover) !important;
 }
 
-.stat-card-value {
+.stat-card-value,
+.dash-stat-val {
     color: var(--text-heading) !important;
+}
+
+.dash-stat-card,
+.chart-card {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-primary) !important;
 }
 
 .stat-card-label {
@@ -603,8 +718,8 @@ tr:hover td {
    9. AUTH PAGES (LOGIN, REGISTER, WELCOME)
    ═════════════════════════════════════════════════════════════════════════ */
 .login-card,
-.register-container > div,
 .register-card,
+.petugas-card,
 .welcome-card {
     background: var(--bg-card) !important;
     border: 1.5px solid var(--border-color) !important;
@@ -612,28 +727,61 @@ tr:hover td {
     backdrop-filter: blur(20px) !important;
 }
 
-/* Light Theme High-Contrast Overrides for Login & Register */
+.register-container > div:not(.register-card):not(.peternak-verif-box),
+.register-header-bar,
+.role-tabs,
+.page-footer,
+.header-nav {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+}
+
+[data-theme="light"] .register-container > div:not(.register-card):not(.peternak-verif-box),
+[data-theme="light"] .register-header-bar,
+[data-theme="light"] .role-tabs,
+[data-theme="light"] .header-logo-box,
+[data-theme="light"] .page-footer {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+}
+
+[data-theme="light"] .peternak-verif-box {
+    background: rgba(16, 185, 129, 0.1) !important;
+    border: 1.5px solid rgba(16, 185, 129, 0.3) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+}
+
+/* Light Theme High-Contrast Overrides for Login, Register & Petugas */
 [data-theme="light"] .login-card,
-[data-theme="light"] .register-card {
+[data-theme="light"] .register-card,
+[data-theme="light"] .petugas-card {
     background: #ffffff !important;
     border-color: #cbd5e1 !important;
     box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(15, 23, 42, 0.05) !important;
 }
 
 [data-theme="light"] .login-title,
-[data-theme="light"] .header-title {
+[data-theme="light"] .header-title,
+[data-theme="light"] .portal-title {
     color: #0f172a !important; /* Pure high-contrast dark text */
     font-weight: 800 !important;
 }
 
 [data-theme="light"] .login-card .form-label,
-[data-theme="light"] .register-card .form-label {
+[data-theme="light"] .register-card .form-label,
+[data-theme="light"] .petugas-card .form-label {
     color: #0f172a !important; /* Bold, clear dark text */
     font-weight: 700 !important;
 }
 
 [data-theme="light"] .login-card .form-input,
-[data-theme="light"] .register-card .form-input {
+[data-theme="light"] .register-card .form-input,
+[data-theme="light"] .petugas-card .form-input {
     background-color: #f8fafc !important;
     color: #0f172a !important;
     border: 1.5px solid #94a3b8 !important; /* Crisp, clearly visible borders */
@@ -707,11 +855,16 @@ tr:hover td {
     font-weight: 600 !important;
 }
 
-[data-theme="light"] .login-logo-box,
-[data-theme="light"] .header-logo-box {
+[data-theme="light"] .login-logo-box {
     background: #ffffff !important;
     border: 1.5px solid #e2e8f0 !important;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+
+[data-theme="light"] .header-logo-box {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
 }
 
 [data-theme="light"] .bg-gradient {
@@ -927,6 +1080,28 @@ tr:hover td {
     color: var(--text-heading) !important;
 }
 
+.sapi-card-new-title-row .sapi-card-new-price,
+.sapi-card-new-price,
+.sapi-card-price,
+.cattle-price {
+    color: var(--green-brand, #10b981) !important;
+    font-weight: 800 !important;
+}
+
+[data-theme="dark"] .sapi-card-new-title-row .sapi-card-new-price,
+[data-theme="dark"] .sapi-card-new-price,
+[data-theme="dark"] .sapi-card-price,
+[data-theme="dark"] .cattle-price {
+    color: #34d399 !important; /* High contrast bright emerald in dark mode */
+}
+
+[data-theme="light"] .sapi-card-new-title-row .sapi-card-new-price,
+[data-theme="light"] .sapi-card-new-price,
+[data-theme="light"] .sapi-card-price,
+[data-theme="light"] .cattle-price {
+    color: #047857 !important; /* Crisp emerald in light mode */
+}
+
 .sapi-card-new-specs span {
     color: var(--text-secondary) !important;
 }
@@ -1003,8 +1178,11 @@ tr:hover td {
 [data-theme="dark"] .logo-box img,
 [data-theme="dark"] .welcome-logo-img,
 [data-theme="dark"] .app-sidebar-logo,
-[data-theme="dark"] .footer-logo-row img {
-    content: url('/images/sipeter_logo_dark.png');
+[data-theme="dark"] .footer-logo-row img,
+[data-theme="dark"] .brand-logo-img,
+[data-theme="dark"] .header-brand img,
+[data-theme="dark"] .sipeter-brand-logo {
+    content: url('/images/sipeter_logo_dark.png') !important;
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
@@ -1121,8 +1299,8 @@ tr:hover td {
 }
 
 /* Light Mode: Form Inputs, Search & Filter Selects */
-[data-theme="light"] input[type="text"],
-[data-theme="light"] input[type="search"],
+[data-theme="light"] input[type="text"]:not(.nav-search-input-p):not(.chat-search-input):not(.search-inner-input),
+[data-theme="light"] input[type="search"]:not(.nav-search-input-p):not(.chat-search-input):not(.search-inner-input),
 [data-theme="light"] input[type="email"],
 [data-theme="light"] input[type="password"],
 [data-theme="light"] input[type="number"],
@@ -1135,10 +1313,15 @@ tr:hover td {
 [data-theme="light"] .search-input-group {
     background-color: #ffffff !important;
     color: #0f172a !important;
-    border: 1.5px solid #94a3b8 !important;
+    border: 1.5px solid #cbd5e1 !important;
 }
 
-[data-theme="light"] .search-input-group input {
+[data-theme="light"] .search-input-group input,
+[data-theme="light"] .search-input-group input:focus {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
     color: #0f172a !important;
 }
 
@@ -1339,8 +1522,8 @@ tr:hover td {
     background: rgba(148, 163, 184, 0.08) !important;
 }
 
-[data-theme="dark"] input[type="text"],
-[data-theme="dark"] input[type="search"],
+[data-theme="dark"] input[type="text"]:not(.nav-search-input-p):not(.chat-search-input):not(.search-inner-input),
+[data-theme="dark"] input[type="search"]:not(.nav-search-input-p):not(.chat-search-input):not(.search-inner-input),
 [data-theme="dark"] input[type="email"],
 [data-theme="dark"] input[type="password"],
 [data-theme="dark"] input[type="number"],
@@ -1356,7 +1539,12 @@ tr:hover td {
     border: 1px solid #334155 !important;
 }
 
-[data-theme="dark"] .search-input-group input {
+[data-theme="dark"] .search-input-group input,
+[data-theme="dark"] .search-input-group input:focus {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
     color: #f8fafc !important;
 }
 
@@ -1477,6 +1665,46 @@ tr:hover td {
     background: rgba(16, 185, 129, 0.18) !important;
     color: #6ee7b7 !important;
 }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   GLOBAL RESPONSIVE SAFETY RULES (ALL DEVICES / MOBILE FIRST PROTECTION)
+   ═════════════════════════════════════════════════════════════════════════ */
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+img, video, svg, canvas, iframe {
+    max-width: 100%;
+}
+
+.table-responsive,
+.data-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="search"],
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    .modal-dialog,
+    .modal-content,
+    .modal-box {
+        max-width: calc(100vw - 24px) !important;
+    }
+}
+
 
 
 

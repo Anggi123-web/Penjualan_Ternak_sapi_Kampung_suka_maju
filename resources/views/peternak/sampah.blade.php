@@ -35,8 +35,15 @@
 
     .sapi-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
         gap: 1.5rem;
+    }
+
+    @media (max-width: 640px) {
+        .sapi-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
     }
 
     .sapi-card {
@@ -215,18 +222,18 @@
 </a>
 
 <div class="page-header">
-    <h1>🗑️ Sampah Sapi</h1>
+    <h1><i class="bi bi-trash3"></i> Sampah Sapi</h1>
     <p>Data sapi yang telah Anda hapus. Anda dapat memulihkannya kembali atau menghapusnya secara permanen.</p>
 </div>
 
 @if (session('success'))
     <div class="alert-success">
-        ✅ {{ session('success') }}
+        <i class="bi bi-check-circle-fill"></i> {{ session('success') }}
     </div>
 @endif
 
 <div class="notice-box">
-    <span style="font-size: 1.25rem; line-height: 1;">ℹ️</span>
+    <span style="font-size: 1.25rem; line-height: 1;"><i class="bi bi-info-circle-fill" style="color: #3b82f6;"></i></span>
     <div>
         <strong>Petunjuk Sampah:</strong><br>
         Sapi di halaman ini tidak terlihat oleh pembeli di katalog publik. Klik <strong>Pulihkan</strong> untuk mengembalikan sapi ke katalog penjualan Anda, atau <strong>Hapus Permanen</strong> untuk menghapusnya selamanya dari server.
@@ -236,7 +243,7 @@
 @if ($sapis->isEmpty())
     <div class="content-card">
         <div style="text-align: center; padding: 4rem 1.5rem; color: #64748b;">
-            <div style="font-size: 3.5rem; margin-bottom: 1.25rem; opacity: 0.4;">✨</div>
+            <div style="font-size: 3.5rem; margin-bottom: 1.25rem; opacity: 0.4;"><i class="bi bi-trash3"></i></div>
             <h3 style="color: #94a3b8; font-size: 1.15rem; margin-bottom: 0.5rem;">Sampah Anda Kosong</h3>
             <p style="font-size: 0.9rem; max-width: 420px; margin: 0 auto 1.5rem;">Tidak ada data sapi yang berada di dalam sampah saat ini.</p>
             <a href="{{ route('peternak.penjualan') }}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.25rem; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 10px; font-size: 0.85rem; font-weight: 600; text-decoration: none;">
@@ -256,7 +263,8 @@
                         </span>
                     </div>
                 @else
-                    <div class="sapi-card-img-placeholder">🐮
+                    <div class="sapi-card-img-placeholder">
+                        <i class="bi bi-image" style="font-size: 2.5rem; opacity: 0.5;"></i>
                         <span style="position: absolute; top: 0.75rem; right: 0.75rem; background: rgba(239, 68, 68, 0.9); color: #fff; padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.7rem; font-weight: 700;">
                             Di Sampah
                         </span>
@@ -271,12 +279,12 @@
                         </div>
 
                         <div class="sapi-card-details">
-                            <div>📅 {{ $sapi->umur_formatted }}</div>
-                            <div>⚖️ {{ number_format($sapi->bobot, 0) }} kg</div>
+                            <div><i class="bi bi-calendar3"></i> {{ $sapi->umur_formatted }}</div>
+                            <div><i class="bi bi-speedometer2"></i> {{ number_format($sapi->bobot, 0) }} kg</div>
                         </div>
 
                         <div class="deleted-time-text">
-                            <span>🗑️ Dihapus: {{ $sapi->deleted_at->format('d M Y, H:i') }} ({{ $sapi->deleted_at->diffForHumans() }})</span>
+                            <span><i class="bi bi-clock-history"></i> Dihapus: {{ $sapi->deleted_at->format('d M Y, H:i') }} ({{ $sapi->deleted_at->diffForHumans() }})</span>
                         </div>
                     </div>
 
@@ -285,7 +293,7 @@
                         <form method="POST" action="{{ route('peternak.sapi.restore', $sapi->id) }}" style="margin: 0;">
                             @csrf
                             <button type="submit" class="btn-restore" title="Pulihkan kembali sapi ini">
-                                <span>♻️</span> Pulihkan
+                                <i class="bi bi-arrow-counterclockwise"></i> Pulihkan
                             </button>
                         </form>
 
@@ -294,7 +302,7 @@
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn-force-delete" title="Hapus Permanen">
-                                <span>⚠️</span> Hapus Selamanya
+                                <i class="bi bi-exclamation-octagon-fill"></i> Hapus Selamanya
                             </button>
                         </form>
                     </div>

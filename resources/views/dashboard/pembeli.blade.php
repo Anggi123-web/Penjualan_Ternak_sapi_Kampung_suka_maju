@@ -1,23 +1,53 @@
 @extends('layouts.frontend')
 
 @section('content')
-<div class="catalog-section" style="padding-top: 120px; min-height: calc(100vh - 110px); max-width: 1200px; margin: 0 auto; padding-left: 20px; padding-right: 20px;">
+<style>
+    .pembeli-dash-wrap {
+        padding-top: 120px;
+        min-height: calc(100vh - 110px);
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-bottom: 48px;
+    }
+    .pembeli-dash-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+    .pembeli-dash-col {
+        flex: 1 1 320px;
+        min-width: 0;
+    }
+    @media (max-width: 640px) {
+        .pembeli-dash-wrap {
+            padding-top: 92px;
+            padding-left: 14px;
+            padding-right: 14px;
+        }
+        .pembeli-dash-card {
+            padding: 1.25rem !important;
+        }
+    }
+</style>
+<div class="catalog-section pembeli-dash-wrap">
     <div class="section-header" style="margin-bottom: 2rem; text-align: left;">
         <span class="section-tag">Profil Akun</span>
         <h2 class="section-title">Informasi Pembeli</h2>
         <p style="color: var(--text-secondary); margin-top: 0.5rem; font-size: 1.05rem;">Kelola informasi akun Anda dan pantau ketersediaan sapi.</p>
     </div>
 
-    <div style="display: flex; flex-wrap: wrap; gap: 2rem;">
+    <div class="pembeli-dash-grid">
         <!-- Profil Card -->
-        <div style="flex: 1; min-width: 300px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 16px; padding: 2rem; box-shadow: var(--card-shadow);">
-            <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem;">
-                <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--green-brand), #059669); color: white; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; font-family: var(--font-montserrat);">
+        <div class="pembeli-dash-col pembeli-dash-card" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 16px; padding: 2rem; box-shadow: var(--card-shadow);">
+            <div style="display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1.75rem;">
+                <div style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--green-brand), #059669); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: 700; font-family: var(--font-montserrat); flex-shrink: 0;">
                     {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
                 </div>
-                <div>
-                    <h3 style="font-family: var(--font-montserrat); font-size: 1.5rem; font-weight: 700; color: var(--text-heading); margin: 0 0 0.25rem 0;">{{ auth()->user()->name }}</h3>
-                    <p style="color: var(--text-muted); margin: 0;">{{ auth()->user()->email }}</p>
+                <div style="min-width: 0; flex: 1;">
+                    <h3 style="font-family: var(--font-montserrat); font-size: 1.35rem; font-weight: 700; color: var(--text-heading); margin: 0 0 0.25rem 0; word-break: break-word;">{{ auth()->user()->name }}</h3>
+                    <p style="color: var(--text-muted); margin: 0; word-break: break-all;">{{ auth()->user()->email }}</p>
                     <span style="display: inline-block; margin-top: 0.5rem; padding: 0.25rem 0.75rem; background: var(--green-subtle); color: var(--green-brand); border-radius: 999px; font-size: 0.85rem; font-weight: 600;">Role: Pembeli</span>
                 </div>
             </div>
@@ -42,7 +72,7 @@
         </div>
 
         <!-- Info / Ketersediaan Sapi -->
-        <div style="flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 1.5rem;">
+        <div class="pembeli-dash-col" style="display: flex; flex-direction: column; gap: 1.5rem;">
             <!-- Stat Card -->
             <div style="background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 16px; padding: 2rem; color: white; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem;">

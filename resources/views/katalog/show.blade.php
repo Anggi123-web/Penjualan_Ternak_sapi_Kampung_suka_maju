@@ -791,6 +791,32 @@
             }
         }
 
+        @media (max-width: 640px) {
+            .page-main {
+                padding: 1rem 0.9rem 3rem;
+            }
+
+            .media-slider-box {
+                height: 250px;
+            }
+
+            .spec-item {
+                grid-template-columns: 112px 1fr;
+                font-size: 0.9rem;
+                gap: 0.5rem;
+            }
+
+            .ulasan-section-box {
+                padding: 1.25rem;
+                border-radius: 14px;
+                margin-top: 2rem;
+            }
+
+            .ulasan-reviews-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
         /* ═══ Section Ulasan & Reputasi Peternak ═══ */
         .ulasan-section-box {
             margin-top: 3rem;
@@ -1132,23 +1158,21 @@
                             </div>
                         @endif
 
-                        <!-- Carousel Navigation Arrows -->
-                        <button type="button" class="slider-arrow-btn slider-arrow-prev" onclick="movePhotoSlide(-1)" aria-label="Foto Sebelumnya" style="{{ $totalFotos <= 1 ? 'opacity: 0.45; cursor: default;' : '' }}">&lt;</button>
-                        <button type="button" class="slider-arrow-btn slider-arrow-next" onclick="movePhotoSlide(1)" aria-label="Foto Berikutnya" style="{{ $totalFotos <= 1 ? 'opacity: 0.45; cursor: default;' : '' }}">&gt;</button>
+                        @if($totalFotos > 1)
+                            <!-- Carousel Navigation Arrows -->
+                            <button type="button" class="slider-arrow-btn slider-arrow-prev" onclick="movePhotoSlide(-1)" aria-label="Foto Sebelumnya">&lt;</button>
+                            <button type="button" class="slider-arrow-btn slider-arrow-next" onclick="movePhotoSlide(1)" aria-label="Foto Berikutnya">&gt;</button>
+                        @endif
                     </div>
 
-                    <!-- Pagination Indicators below photo matching wireframe -->
-                    <div class="pagination-indicators" id="photoIndicators">
-                        @if($totalFotos > 1)
+                    @if($totalFotos > 1)
+                        <!-- Pagination Indicators terhubung ke carousel foto -->
+                        <div class="pagination-indicators" id="photoIndicators">
                             @for($i = 0; $i < $totalFotos; $i++)
                                 <div class="indicator-dot photo-dot {{ $i === 0 ? 'active' : '' }}" onclick="goToPhotoSlide({{ $i }})"></div>
                             @endfor
-                        @else
-                            <div class="indicator-dot photo-dot active"></div>
-                            <div class="indicator-dot photo-dot"></div>
-                            <div class="indicator-dot photo-dot"></div>
-                        @endif
-                    </div>
+                        </div>
+                    @endif
                 </div>
 
                 {{-- 2. VIDEO TERNAK CAROUSEL --}}
@@ -1171,29 +1195,27 @@
                         @else
                             <div class="slide-item video-slide active">
                                 <div class="media-placeholder-label">
-                                    <span style="font-size: 3.5rem;">🎥</span>
+                                    <span style="font-size: 3.5rem;"><i class="bi bi-camera-video"></i></span>
                                     <span>Video Ternak</span>
                                 </div>
                             </div>
                         @endif
 
-                        <!-- Carousel Navigation Arrows for Video -->
-                        <button type="button" class="slider-arrow-btn slider-arrow-prev" onclick="moveVideoSlide(-1)" aria-label="Video Sebelumnya" style="{{ $totalVideos <= 1 ? 'opacity: 0.45; cursor: default;' : '' }}">&lt;</button>
-                        <button type="button" class="slider-arrow-btn slider-arrow-next" onclick="moveVideoSlide(1)" aria-label="Video Berikutnya" style="{{ $totalVideos <= 1 ? 'opacity: 0.45; cursor: default;' : '' }}">&gt;</button>
+                        @if($totalVideos > 1)
+                            <!-- Carousel Navigation Arrows for Video -->
+                            <button type="button" class="slider-arrow-btn slider-arrow-prev" onclick="moveVideoSlide(-1)" aria-label="Video Sebelumnya">&lt;</button>
+                            <button type="button" class="slider-arrow-btn slider-arrow-next" onclick="moveVideoSlide(1)" aria-label="Video Berikutnya">&gt;</button>
+                        @endif
                     </div>
 
-                    <!-- Pagination Indicators below video matching wireframe -->
-                    <div class="pagination-indicators" id="videoIndicators">
-                        @if($totalVideos > 1)
+                    @if($totalVideos > 1)
+                        <!-- Pagination Indicators terhubung ke carousel video -->
+                        <div class="pagination-indicators" id="videoIndicators">
                             @for($i = 0; $i < $totalVideos; $i++)
                                 <div class="indicator-dot video-dot {{ $i === 0 ? 'active' : '' }}" onclick="goToVideoSlide({{ $i }})"></div>
                             @endfor
-                        @else
-                            <div class="indicator-dot video-dot active"></div>
-                            <div class="indicator-dot video-dot"></div>
-                            <div class="indicator-dot video-dot"></div>
-                        @endif
-                    </div>
+                        </div>
+                    @endif
                 </div>
 
             </div>
@@ -1253,7 +1275,7 @@
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem; background: rgba(255, 255, 255, 0.85); padding: 0.85rem 1rem; border-radius: 12px; border: 1px dashed #fcd34d;">
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 <div style="width: 36px; height: 36px; border-radius: 10px; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
-                                    🌾
+                                    <i class="bi bi-basket2-fill"></i>
                                 </div>
                                 <div style="font-size: 0.84rem; color: #78350f; line-height: 1.4;">
                                     <strong style="color: #92400e;">Biaya Perawatan:</strong><br>
@@ -1263,7 +1285,7 @@
                             </div>
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 <div style="width: 36px; height: 36px; border-radius: 10px; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
-                                    🗓️
+                                    <i class="bi bi-calendar-check-fill"></i>
                                 </div>
                                 <div style="font-size: 0.84rem; color: #78350f; line-height: 1.4;">
                                     <strong style="color: #92400e;">Jadwal Fleksibel:</strong><br>
@@ -1365,15 +1387,18 @@
 
                             @if($sapi->verifier)
                                 <div class="riwayat-verifier">
-                                    🩺 Dokter/Mantri Hewan: <strong>{{ $sapi->verifier->name }}</strong>
+                                    <i class="bi bi-heart-pulse"></i> Dokter/Mantri Hewan: <strong>{{ $sapi->verifier->name }}</strong>
                                     @if($sapi->verified_at)
                                         ({{ $sapi->verified_at->format('d M Y') }})
                                     @endif
                                 </div>
                             @endif
 
-                            {{-- Dokumen Pemeriksaan PDF oleh Dokter Hewan --}}
+                            {{-- Dokumen Pemeriksaan oleh Dokter Hewan (PDF, Word, atau Gambar) --}}
                             @if($sapi->dokumen_pemeriksaan)
+                                @php
+                                    $docExt = strtoupper(pathinfo($sapi->dokumen_pemeriksaan, PATHINFO_EXTENSION) ?: 'FILE');
+                                @endphp
                                 <div style="margin-top: 0.6rem;">
                                     <a href="{{ asset('storage/' . $sapi->dokumen_pemeriksaan) }}" target="_blank" rel="noopener noreferrer" class="btn-dokumen-pdf">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1383,13 +1408,13 @@
                                             <line x1="16" y1="17" x2="8" y2="17"></line>
                                             <polyline points="10 9 9 9 8 9"></polyline>
                                         </svg>
-                                        <span>Lihat Dokumen Pemeriksaan Dokter Hewan (PDF)</span>
+                                        <span>Lihat Dokumen Pemeriksaan Dokter Hewan ({{ $docExt }})</span>
                                     </a>
                                 </div>
                             @else
                                 <div class="dokumen-pdf-notice">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                                    <span>Dokumen pemeriksaan akan diunggah oleh Dokter Hewan dalam bentuk PDF</span>
+                                    <span>Dokumen pemeriksaan dapat diunggah oleh Dokter Hewan (PDF, DOC/DOCX, atau Gambar)</span>
                                 </div>
                             @endif
                         </div>

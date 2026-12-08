@@ -197,13 +197,13 @@
 
 @section('page-content')
 <div class="page-header">
-    <h1>🔬 Pemeriksaan Sapi</h1>
+    <h1><i class="bi bi-clipboard2-pulse"></i> Pemeriksaan Sapi</h1>
     <p>Daftar sapi yang menunggu pemeriksaan kesehatan.</p>
 </div>
 
 @if (session('success'))
     <div class="alert-success">
-        ✅ {{ session('success') }}
+        <i class="bi bi-check-circle-fill"></i> {{ session('success') }}
     </div>
 @endif
 
@@ -216,7 +216,7 @@
 @if ($sapis->isEmpty())
     <div class="content-card">
         <div class="empty-state">
-            <div class="empty-state-icon">✅</div>
+            <div class="empty-state-icon"><i class="bi bi-check-circle-fill" style="color: #10b981;"></i></div>
             <h3>Tidak Ada Sapi Menunggu</h3>
             <p>Semua data sapi sudah diperiksa. Sapi baru dari peternak akan muncul di sini secara otomatis.</p>
         </div>
@@ -244,7 +244,7 @@
                                     @if ($sapi->first_foto)
                                         <img src="{{ asset('storage/' . $sapi->first_foto) }}" alt="{{ $sapi->jenis }}" class="table-sapi-thumb">
                                     @else
-                                        <div class="table-sapi-thumb-placeholder">🐮</div>
+                                        <div class="table-sapi-thumb-placeholder"><i class="bi bi-image"></i></div>
                                     @endif
                                     <div>
                                         <div class="table-sapi-name">{{ $sapi->jenis }}</div>
@@ -257,11 +257,11 @@
                             <td>{{ $sapi->harga_formatted }}</td>
                             <td>{{ $sapi->created_at->format('d M Y') }}</td>
                             <td>
-                                <span class="health-badge health-belum">⏳ Belum Diperiksa</span>
+                                <span class="health-badge health-belum"><i class="bi bi-hourglass-split"></i> Belum Diperiksa</span>
                             </td>
                             <td>
                                 <a href="{{ route('mantri_hewan.pemeriksaan.show', $sapi->id) }}" class="btn-periksa" id="btn-periksa-{{ $sapi->id }}">
-                                    🔬 Periksa
+                                    <i class="bi bi-search"></i> Periksa
                                 </a>
                             </td>
                         </tr>

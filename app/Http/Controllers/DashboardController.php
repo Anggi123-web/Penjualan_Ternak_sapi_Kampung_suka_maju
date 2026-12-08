@@ -24,6 +24,8 @@ class DashboardController extends Controller
 
     public function pengurusKampung()
     {
+        \App\Models\Transaksi::autoCompleteExpiredOrders();
+
         $now = \Carbon\Carbon::now();
         $currentQuarter = (int) ceil($now->month / 3);
         $quarterMonths = match ($currentQuarter) {

@@ -37,7 +37,7 @@
 
     .iklan-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
         gap: 1.5rem;
     }
 
@@ -210,6 +210,24 @@
 
     .btn-approve:hover {
         transform: translateY(-1px);
+    }
+
+    @media (max-width: 640px) {
+        .iklan-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        .iklan-body {
+            padding: 1rem;
+        }
+        .approve-input-group {
+            flex-wrap: wrap;
+        }
+        .btn-approve,
+        .btn-create-iklan {
+            width: 100%;
+            justify-content: center;
+        }
     }
 </style>
 @endsection

@@ -234,7 +234,7 @@
 
 @section('page-content')
 <div class="page-header">
-    <h1>📋 Riwayat Verifikasi</h1>
+    <h1><i class="bi bi-clock-history"></i> Riwayat Verifikasi</h1>
     <p>Daftar sapi yang sudah diverifikasi oleh Mantri Hewan.</p>
 </div>
 
@@ -244,15 +244,15 @@
     </div>
     <div class="filter-group">
         <a href="{{ route('mantri_hewan.riwayat') }}" class="filter-btn {{ !$filterStatus ? 'active' : '' }}">Semua</a>
-        <a href="{{ route('mantri_hewan.riwayat', ['status' => 'sehat']) }}" class="filter-btn {{ $filterStatus === 'sehat' ? 'active' : '' }}">✅ Sehat</a>
-        <a href="{{ route('mantri_hewan.riwayat', ['status' => 'tidak_sehat']) }}" class="filter-btn {{ $filterStatus === 'tidak_sehat' ? 'active' : '' }}">❌ Tidak Sehat</a>
+        <a href="{{ route('mantri_hewan.riwayat', ['status' => 'sehat']) }}" class="filter-btn {{ $filterStatus === 'sehat' ? 'active' : '' }}"><i class="bi bi-check-circle-fill"></i> Sehat</a>
+        <a href="{{ route('mantri_hewan.riwayat', ['status' => 'tidak_sehat']) }}" class="filter-btn {{ $filterStatus === 'tidak_sehat' ? 'active' : '' }}"><i class="bi bi-x-circle-fill"></i> Tidak Sehat</a>
     </div>
 </div>
 
 @if ($sapis->isEmpty())
     <div class="content-card">
         <div class="empty-state">
-            <div class="empty-state-icon">📋</div>
+            <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
             <h3>Belum Ada Riwayat</h3>
             <p>Belum ada sapi yang diverifikasi. Mulai periksa sapi dari halaman Pemeriksaan.</p>
         </div>
@@ -279,7 +279,7 @@
                                     @if ($sapi->first_foto)
                                         <img src="{{ asset('storage/' . $sapi->first_foto) }}" alt="{{ $sapi->jenis }}" class="table-sapi-thumb">
                                     @else
-                                        <div class="table-sapi-thumb-placeholder">🐮</div>
+                                        <div class="table-sapi-thumb-placeholder"><i class="bi bi-image"></i></div>
                                     @endif
                                     <div>
                                         <div class="table-sapi-name">{{ $sapi->jenis }}</div>
@@ -289,9 +289,9 @@
                             </td>
                             <td>
                                 @if ($sapi->status_kesehatan === 'sehat')
-                                    <span class="health-badge health-sehat">✅ Sehat</span>
+                                    <span class="health-badge health-sehat"><i class="bi bi-check-circle-fill"></i> Sehat</span>
                                 @else
-                                    <span class="health-badge health-tidak-sehat">❌ Tidak Sehat</span>
+                                    <span class="health-badge health-tidak-sehat"><i class="bi bi-x-circle-fill"></i> Tidak Sehat</span>
                                 @endif
                             </td>
                             <td>
@@ -303,7 +303,7 @@
                             <td>{{ $sapi->verified_at ? $sapi->verified_at->format('d M Y') : '-' }}</td>
                             <td>
                                 <a href="{{ route('mantri_hewan.pemeriksaan.show', $sapi->id) }}" class="btn-detail">
-                                    👁️ Detail
+                                    <i class="bi bi-eye"></i> Detail
                                 </a>
                             </td>
                         </tr>
